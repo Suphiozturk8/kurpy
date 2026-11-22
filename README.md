@@ -18,7 +18,7 @@ Result
 Needs Python 3.12+ and an `api_id` / `api_hash` from [my.telegram.org](https://my.telegram.org).
 
 ```bash
-git clone <repository-url> kurpy && cd kurpy
+git clone https://github.com/Suphiozturk8/kurpy && cd kurpy
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m kurpy
