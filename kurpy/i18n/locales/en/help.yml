@@ -1,0 +1,677 @@
+intro: Write Python code and Kurpy runs it. The result is shown under the same message.
+categories:
+- key: basics
+  title: Basics
+  summary: Running code and message rules
+  entries:
+  - name: code
+    usage: <code>
+    description: Send or edit a message with Python code. The value of the last expression is shown.
+    examples:
+    - 2 ** 10
+    - await msg.reply("Hello")
+  - name: ;
+    usage: <code>;
+    description: 'Prevents the result from being shown. To redirect the output add # raw (plain message), # file (file) or # saved (Saved Messages) as a comment on the last line.'
+    examples:
+    - await msg.reply("Hello");
+  - name: //
+    usage: // <text>
+    description: Sends the message without running it.
+    examples:
+    - // this message is not run
+  - name: cancel
+    usage: cancel()
+    description: Cancels the Kurpy message you replied to (or the latest one) and ignores it. iptal() also works. Plain text without parentheses is not treated as a command.
+  - name: stop
+    usage: stop()
+    description: Stops running code. durdur() also works.
+  - name: .await
+    usage: <expression>.await
+    description: A shortcut for await.
+    examples:
+    - client.get_me().await.first_name
+- key: variables
+  title: Variables
+  summary: Objects available in your code
+  entries:
+  - name: msg
+    usage: msg
+    description: The message the code is in.
+    examples:
+    - msg.chat.id
+  - name: orig
+    usage: orig
+    description: The message you replied to. None if there is no reply.
+    examples:
+    - orig.text
+  - name: client
+    usage: client
+    description: The Kurigram client.
+    examples:
+    - await client.send_message("me", "Hello")
+  - name: ctx
+    usage: ctx
+    description: 'Context: ctx.msg, ctx.is_module, ctx.is_manual_output.'
+  - name: exc
+    usage: exc
+    description: The last error. None if there is none.
+- key: commands
+  title: Commands
+  summary: Built-in functions
+  entries:
+  - name: ping
+    usage: ping()
+    description: Shows that Kurpy is running, with its version.
+    examples:
+    - ping()
+  - name: help
+    usage: help(topic)
+    description: Shows this help.
+    parameters:
+    - name: topic
+      description: Category or command name
+    examples:
+    - help("modules")
+    - help("ping")
+  - name: run
+    usage: run()
+    description: Runs the code in the message you replied to.
+    examples:
+    - run()
+  - name: restart
+    usage: restart(message)
+    description: Restarts Kurpy.
+    parameters:
+    - name: message
+      description: Text to show after startup
+    examples:
+    - restart()
+  - name: update
+    usage: update()
+    description: Downloads the latest version and restarts. Works only with a git installation.
+    examples:
+    - update()
+- key: tools
+  title: Tools
+  summary: System, chat and file actions
+  entries:
+  - name: sh
+    usage: sh(command)
+    description: Runs a terminal command and shows its output. The command is stopped if it runs too long.
+    parameters:
+    - name: command
+      description: The command to run
+    - name: timeout
+      description: Time limit in seconds (default 60)
+    examples:
+    - sh("ls -la")
+    - sh("pip list", timeout=120)
+  - name: sysinfo
+    usage: sysinfo()
+    description: Shows system, Python, memory, disk and uptime information.
+    examples:
+    - sysinfo()
+  - name: info
+    usage: info(target)
+    description: Shows the IDs of the chat, the message and its sender. Reply to a message to inspect that one. With a target, shows that user or chat.
+    parameters:
+    - name: target
+      description: Username, user ID, chat ID or chat username
+    examples:
+    - info()
+    - info("username")
+    - info(client.me.id)
+  - name: purge
+    usage: purge(count, chat)
+    description: Deletes the given number of your latest messages in this chat or the given chat (up to 200).
+    parameters:
+    - name: count
+      description: Number of messages to delete (default 10)
+    - name: chat
+      description: Chat ID or username (this chat if omitted)
+    examples:
+    - purge(5)
+    - purge(5, "username")
+  - name: upload
+    usage: upload(path, caption, delete, chat)
+    description: Sends a file from the computer to this chat or the given chat. In scheduled jobs pass chat.
+    parameters:
+    - name: path
+      description: File path
+    - name: caption
+      description: File caption
+    - name: delete
+      description: If True, deletes the local file after sending it
+    - name: chat
+      description: Chat ID or username (this chat if omitted)
+    examples:
+    - upload("~/notes.txt", caption="Notes")
+  - name: download
+    usage: download(message, name)
+    description: Downloads the media of the message you replied to, or of the given message, into data/downloads.
+    parameters:
+    - name: message
+      description: A message object, a message ID in this chat or a t.me link
+    - name: name
+      description: File name to save as
+    examples:
+    - download()
+    - download("https://t.me/channel/12", "file.pdf")
+  - name: downloads
+    usage: downloads()
+    description: Lists downloaded files. Files are in the data/downloads folder.
+    examples:
+    - downloads()
+    - upload(downloads[1])
+  - name: downloads.remove
+    usage: downloads.remove(index)
+    description: Deletes the given file. Pass its index or file name.
+    parameters:
+    - name: index
+      description: Index or name of the file to delete
+    examples:
+    - downloads.remove(1)
+  - name: downloads.clear
+    usage: downloads.clear()
+    description: Deletes all downloaded files.
+    examples:
+    - downloads.clear()
+- key: manage
+  title: Management
+  summary: History, snippets, settings, log and backup
+  entries:
+  - name: history
+    usage: history()
+    description: Lists the code you ran last. Previous results are in Out (for example Out[-1]).
+    examples:
+    - history()
+    - history.run(2)
+    - history.clear()
+  - name: snippets
+    usage: snippets()
+    description: Lists saved snippets. Snippets run only when you call them.
+    examples:
+    - snippets()
+  - name: snippets.save
+    usage: snippets.save(name, code)
+    description: Saves code as a snippet. Without code, the replied message is used.
+    examples:
+    - snippets.save("hello")
+  - name: snippets.run
+    usage: snippets.run(name, *args)
+    description: Runs a saved snippet. Extra arguments arrive in the code as args and kwargs.
+    examples:
+    - snippets.run("hello")
+  - name: snippets.show
+    usage: snippets.show(name)
+    description: Shows the code of a snippet.
+    examples:
+    - snippets.show("hello")
+  - name: snippets.remove
+    usage: snippets.remove(name)
+    description: Deletes a snippet.
+    examples:
+    - snippets.remove("hello")
+  - name: snippets.export
+    usage: snippets.export(name)
+    description: Sends the snippet as a .py file. Without a name it zips all of them.
+    examples:
+    - snippets.export("hello")
+  - name: snippets.load
+    usage: snippets.load()
+    description: Imports snippets from the .py or .zip file you reply to.
+    examples:
+    - snippets.load()
+  - name: settings
+    usage: settings(key, value)
+    description: Shows or changes settings. API credentials cannot be changed.
+    parameters:
+    - name: key
+      description: Setting name, for example core.eval_timeout
+    - name: value
+      description: New value
+    - name: reset
+      description: If True, restores the default
+    examples:
+    - settings()
+    - settings("core.eval_timeout", 30)
+    - settings("core.eval_timeout", reset=True)
+  - name: settings.edit
+    usage: settings.edit()
+    description: Lets you edit settings step by step with a numbered list.
+    examples:
+    - settings.edit()
+  - name: log
+    usage: log(lines)
+    description: Shows the last lines of the Kurpy log (up to 5000).
+    examples:
+    - log()
+    - log(50)
+  - name: alias
+    usage: alias()
+    description: 'Lists aliases. An alias is your own function: typing name() runs its code.'
+    examples:
+    - alias()
+    - alias.add("st", "sh('git status')")
+    - st()
+  - name: alias.add
+    usage: alias.add(name, code)
+    description: Adds or updates an alias. Without code, the replied message is used. Arguments arrive in the args list inside the code.
+    examples:
+    - alias.add("hello", "print(args[0])")
+    - hello("world")
+  - name: alias.remove
+    usage: alias.remove(name)
+    description: Deletes an alias.
+    examples:
+    - alias.remove("st")
+  - name: alias.show
+    usage: alias.show(name)
+    description: Shows the code of an alias.
+    examples:
+    - alias.show("st")
+  - name: every
+    usage: every()
+    description: Lists scheduled jobs. Jobs carry on where they left off when Kurpy is stopped and started again.
+    examples:
+    - every()
+  - name: every.add
+    usage: every.add(name, interval, code)
+    description: Adds a job that runs code at an interval or on a cron schedule. Without code the replied message is used. Its output is not shown; write code that sends a message. In the code, `chat` is the id of the chat the job was added in (`msg` does not exist in jobs).
+    parameters:
+    - name: name
+      description: Job name
+    - name: interval
+      description: 30, "30s", "5m", "2h", "1d" (at least 5 seconds), cron ("0 9 * * 1-5") or "daily 09:00", "weekdays 08:30"
+    - name: code
+      description: Code to run
+    examples:
+    - every.add("hello", "1h", "await client.send_message(chat, 'Hello')")
+    - every.add("morning", "weekdays 08:30", "await client.send_message('me', 'Good morning')")
+  - name: every.remove
+    usage: every.remove(name)
+    description: Deletes a job.
+    examples:
+    - every.remove("hello")
+  - name: every.pause
+    usage: every.pause(name)
+    description: Pauses a job.
+    examples:
+    - every.pause("hello")
+  - name: every.resume
+    usage: every.resume(name)
+    description: Resumes a paused job.
+    examples:
+    - every.resume("hello")
+  - name: every.show
+    usage: every.show(name)
+    description: Shows the state, run count and last error of a job.
+    examples:
+    - every.show("hello")
+  - name: every.run
+    usage: every.run(name)
+    description: Runs a job once right now and shows its output. The schedule is not changed.
+    examples:
+    - every.run("hello")
+  - name: backup
+    usage: backup()
+    description: Zips settings, modules and snippets and sends them to your Saved Messages. The session file is not included.
+    examples:
+    - backup()
+- key: modules
+  title: Modules
+  summary: Persistent code that runs at every startup
+  entries:
+  - name: modules
+    usage: modules()
+    description: Lists modules.
+    examples:
+    - modules()
+  - name: modules.add
+    usage: modules.add(name, code)
+    description: Saves code as a module. Without code, the replied message is used.
+    parameters:
+    - name: name
+      description: Module name
+    - name: code
+      description: Module code
+    - name: do_eval
+      description: If True, runs it right away
+    examples:
+    - modules.add("hello")
+    - modules.add("hello", "print(1)")
+  - name: modules.remove
+    usage: modules.remove(name)
+    description: Deletes a module.
+    examples:
+    - modules.remove("hello")
+  - name: modules.share
+    usage: modules.share(name)
+    description: Sends the module to the chat as a .py file. The recipient can reply to the file and run modules.add().
+    examples:
+    - modules.share("hello")
+  - name: modules.install
+    usage: modules.install(source)
+    description: Installs a module from a GitHub repo (user/repo) or a .py address. A code preview is shown; confirm with yes().
+    examples:
+    - modules.install("user/repo")
+  - name: modules.update
+    usage: modules.update()
+    description: Updates modules installed remotely. If anything changed, confirm with yes().
+    examples:
+    - modules.update()
+- key: output
+  title: Output and variables
+  summary: Images, tables, variables and result history
+  entries:
+  - name: show
+    usage: show(object)
+    description: 'Shows an object richly: image, matplotlib figure, table or JSON.'
+    examples:
+    - show(image)
+    - show(df)
+  - name: plot
+    usage: plot(x, y)
+    description: Draws a chart and sends it as an image. With no arguments it sends the current matplotlib figure.
+    parameters:
+    - name: title
+      description: Chart title
+    examples:
+    - plot([1, 2, 3], [4, 1, 9], title="Test")
+  - name: trace
+    usage: trace()
+    description: Sends the full trace of the last error as traceback.txt.
+    examples:
+    - trace()
+  - name: vars
+    usage: vars()
+    description: Lists your own variables with type, size and preview. With an argument it works like Python vars.
+    examples:
+    - vars()
+  - name: vars.remove
+    usage: vars.remove(name)
+    description: Removes a variable.
+    examples:
+    - vars.remove("x")
+  - name: vars.clear
+    usage: vars.clear()
+    description: Removes all user variables.
+    examples:
+    - vars.clear()
+  - name: vars.save
+    usage: vars.save()
+    description: Saves variables to disk. When core.persist_vars is on they are saved automatically and loaded at startup.
+    examples:
+    - vars.save()
+  - name: vars.load
+    usage: vars.load()
+    description: Loads saved variables.
+    examples:
+    - vars.load()
+  - name: Out
+    usage: Out[n]
+    description: Result history. Out[3] is result number 3, Out[-1] the latest. _ , __ and ___ are the last three results.
+    examples:
+    - Out()
+    - Out[-1]
+- key: dev
+  title: Developer tools
+  summary: Installing packages, code checks, timing and inspection
+  entries:
+  - name: pip
+    usage: pip(package)
+    description: Installs a package. It is suggested when a module is missing.
+    parameters:
+    - name: upgrade
+      description: True to upgrade
+    examples:
+    - pip("requests")
+    - pip("rich>=13", upgrade=True)
+  - name: pip.list
+    usage: pip.list(query)
+    description: Lists installed packages.
+    examples:
+    - pip.list("pandas")
+  - name: pip.remove
+    usage: pip.remove(package)
+    description: Removes a package.
+    examples:
+    - pip.remove("requests")
+  - name: check
+    usage: check(code)
+    description: Checks syntax and undefined names without running. Without code the replied message is used.
+    examples:
+    - check("print(x)")
+  - name: fmt
+    usage: fmt(code)
+    description: Formats code with ruff or black and shows it. Without code the replied message is used.
+    examples:
+    - fmt()
+  - name: timeit
+    usage: timeit(code)
+    description: Measures the time of code or a function.
+    parameters:
+    - name: number
+      description: Loop count (automatic by default)
+    examples:
+    - timeit("sum(range(1000))")
+  - name: profile
+    usage: profile(code)
+    description: Profiles code and shows the slowest calls.
+    parameters:
+    - name: top
+      description: Number of lines to show
+    examples:
+    - profile("sorted(range(10**5))")
+  - name: doc
+    usage: doc(object)
+    description: Shows the signature, documentation, location and source code.
+    examples:
+    - doc(msg.reply)
+  - name: inspect
+    usage: inspect(object)
+    description: Lists the fields and methods of an object. The functions of the Python inspect module also work.
+    examples:
+    - inspect(msg)
+  - name: progress
+    usage: progress(count, total)
+    description: Shows a live progress bar in the message.
+    parameters:
+    - name: label
+      description: Text before the bar
+    examples:
+    - |-
+      import asyncio
+      for i in range(50):
+          progress(i + 1, 50)
+          await asyncio.sleep(0.2)
+  - name: progress_callback
+    usage: progress_callback(label)
+    description: Returns a function usable as Pyrogram's progress parameter. download() and upload() use it.
+    examples:
+    - await client.send_document('me', 'file.zip', progress=progress_callback('Uploading'))
+  - name: track
+    usage: track(items)
+    description: Shows a progress bar in a loop. Also works with async for.
+    examples:
+    - |-
+      for x in track(range(100)):
+          pass
+- key: env
+  title: Working environment
+  summary: Directory, virtual environment and isolated runs
+  entries:
+  - name: cd
+    usage: cd(path)
+    description: Changes the persistent working directory for sh(), py() and upload(). With no argument it shows the current one.
+    examples:
+    - cd("~/project")
+    - cd("..")
+  - name: cwd
+    usage: cwd()
+    description: Returns the working directory.
+    examples:
+    - cwd()
+  - name: venv
+    usage: venv(path)
+    description: Activates a virtual environment. sh(), py() and pip() use it. With no argument it shows the state.
+    examples:
+    - venv("~/project/.venv")
+  - name: venv.off
+    usage: venv.off()
+    description: Deactivates the virtual environment.
+    examples:
+    - venv.off()
+  - name: venv.new
+    usage: venv.new(path)
+    description: Creates a new virtual environment and activates it.
+    examples:
+    - venv.new("~/project/.venv")
+  - name: py
+    usage: py(code)
+    description: Runs code in a separate Python process (with the active virtual environment). Without code the replied message is used.
+    parameters:
+    - name: timeout
+      description: Time limit in seconds
+    examples:
+    - py("import sys; print(sys.version)")
+  - name: isolated
+    usage: isolated(code)
+    description: Runs code with memory, CPU and file limits, in a temporary folder with a clean environment. It cannot reach Kurpy variables.
+    parameters:
+    - name: timeout
+      description: Time limit in seconds
+    examples:
+    - isolated("print(sum(range(10)))")
+- key: net
+  title: Network and AI
+  summary: HTTP, translation, shortening, QR and AI
+  entries:
+  - name: http
+    usage: http.get(url)
+    description: Sends an HTTP request and returns a response with status, text and json().
+    examples:
+    - |-
+      r = await http.get("https://example.com")
+      r.status
+  - name: http.post
+    usage: http.post(url, json=...)
+    description: Sends a POST request.
+    examples:
+    - 'http.post("https://example.com/api", json={"a": 1})'
+  - name: fetch
+    usage: fetch(url)
+    description: Fetches the content of a URL as text. JSON is pretty-printed.
+    examples:
+    - fetch("https://example.com")
+  - name: tr
+    usage: tr(text, to)
+    description: Translates text. Without a language the interface language is used.
+    examples:
+    - tr("hello")
+    - tr("merhaba", to="de")
+  - name: short
+    usage: short(url)
+    description: Shortens a URL.
+    examples:
+    - short("https://example.com/long/address")
+  - name: qr
+    usage: qr(text)
+    description: Sends a QR code image. Needs the qrcode package.
+    examples:
+    - qr("https://example.com")
+  - name: ask
+    usage: ask(question)
+    description: Asks the AI. If you reply to a message it becomes the context. The key must be in secrets as ANTHROPIC_API_KEY or OPENAI_API_KEY.
+    examples:
+    - ask("What does this code do?")
+  - name: fix
+    usage: fix()
+    description: Shows the last error and its code to the AI and asks for the cause and a fix.
+    examples:
+    - fix()
+- key: safety
+  title: Safety
+  summary: Secrets and the confirmation step
+  entries:
+  - name: secrets
+    usage: secrets()
+    description: Lists the names of saved secrets. A value is read as secrets.NAME in code and is masked in output.
+    examples:
+    - secrets()
+    - secrets.OPENAI_API_KEY
+  - name: secrets.set
+    usage: secrets.set(name, value)
+    description: Saves a secret and deletes the message that contains the value.
+    examples:
+    - secrets.set("OPENAI_API_KEY", "sk-...")
+  - name: secrets.get
+    usage: secrets.get(name)
+    description: Returns a secret.
+    examples:
+    - secrets.get("OPENAI_API_KEY")
+  - name: secrets.remove
+    usage: secrets.remove(name)
+    description: Removes a secret.
+    examples:
+    - secrets.remove("OPENAI_API_KEY")
+  - name: 'yes'
+    usage: yes()
+    description: Runs the destructive action that is waiting for confirmation (rm -rf, a long purge, a remote module install).
+    examples:
+    - yes()
+  - name: 'no'
+    usage: no()
+    description: Cancels the action that is waiting for confirmation.
+    examples:
+    - no()
+- key: automation
+  title: Triggers
+  summary: Code that runs on incoming messages
+  entries:
+  - name: 'on'
+    usage: on()
+    description: Lists triggers. Triggers run code on incoming messages; in the code msg is the triggering message.
+    examples:
+    - on()
+  - name: on.message
+    usage: on.message(name, pattern, code)
+    description: Runs code on an incoming message whose text matches the regular expression. In the code match is the match.
+    parameters:
+    - name: chat
+      description: Only this chat (id or username)
+    - name: cooldown
+      description: Minimum seconds between runs (default 1)
+    examples:
+    - on.message("hello", "^hello", "await msg.reply('hi')")
+  - name: on.mention
+    usage: on.mention(name, code)
+    description: Runs code on an incoming message that mentions you.
+    examples:
+    - on.mention("mention", "print(msg.text)")
+  - name: on.reply
+    usage: on.reply(name, code)
+    description: Runs code when someone replies to your message.
+    examples:
+    - on.reply("reply", "print(msg.text)")
+  - name: on.remove
+    usage: on.remove(name)
+    description: Removes a trigger.
+    examples:
+    - on.remove("hello")
+  - name: on.pause
+    usage: on.pause(name)
+    description: Pauses a trigger.
+    examples:
+    - on.pause("hello")
+  - name: on.resume
+    usage: on.resume(name)
+    description: Resumes a trigger.
+    examples:
+    - on.resume("hello")
+  - name: on.show
+    usage: on.show(name)
+    description: Shows the state and last error of a trigger.
+    examples:
+    - on.show("hello")

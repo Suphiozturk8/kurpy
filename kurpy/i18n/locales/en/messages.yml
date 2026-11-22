@@ -1,0 +1,496 @@
+language.name: English
+title.result: Result
+title.running: Running
+title.error: Error
+label.duration: 'Time: {value}'
+duration.seconds: '{value} s'
+duration.minutes: '{minutes} min {seconds} s'
+warning.edit_again: Edit the message again to run the code
+note.output_sent_as_file: The output is long, so the full text was sent as the file {name}.
+note.output_truncated: The output is long, so it was shortened and could not be sent as a file.
+error.eval_timeout: 'Timed out: the code did not finish within {seconds} seconds'
+error.root_key_unsettable: The root key cannot be removed
+error.command_failed: The command {command} exited with code {code}
+error.not_a_dict: '{path} is not a dictionary'
+error.unsupported_type: '{type} is not supported'
+error.index_out_of_range: 'Index out of range: {index}'
+error.expected_str_or_int: Expected str or int, got {type}
+error.transformer_syntax: Only the `obj[str] = func` and `obj[int] = (str, func)` syntaxes are supported
+error.tokenize_failed: Tokenization failed even though ast.parse() succeeded; this should not happen
+error.invalid_code: Invalid code was provided
+error.module_name_mismatch: 'Invalid module name. Expected: {expected}, found: {found}'
+error.api_id_value: 'Invalid api_id: {value}. api_id must consist of digits only. Fix the value in {path} or in the KURPY_API_ID environment variable.'
+error.credentials_missing: api_id and api_hash are not set
+failure.api_rejected: Telegram rejected the api_id or api_hash. Check the values in {path}.
+failure.session_invalid: The session is invalid or has been terminated. Delete {path} and start Kurpy again.
+failure.network: Could not connect to the Telegram servers. Check your internet connection and the proxy setting (core.proxy).
+failure.no_terminal: The setup needs an interactive terminal. Run Kurpy once in a terminal to log in, then you can run it in the background.
+failure.unexpected: An unexpected error occurred. See the log for details.
+log.starting: Starting Kurpy...
+log.loading_modules: Loading modules...
+log.running: Kurpy is running. Press Ctrl+C to stop.
+log.stopping: Shutting down Kurpy...
+log.pycache_failed: 'Could not delete __pycache__: {path}'
+log.start_failed: 'Kurpy failed to start: {reason}'
+log.error_details: Error details
+log.device_model_failed: Could not detect the device model
+log.signal_failed: Could not register the {name} handler
+log.language_unsupported: 'Unsupported language: {value}. Using the default language.'
+log.message_failed: 'Error while processing message: {chat}/{id}'
+log.error_message_failed: Could not send the error message
+log.message_fetch_failed: Could not fetch the current version of message {chat}/{id}
+log.code_transformer_failed: 'Error while applying code transformer: {name}'
+log.ast_transformer_failed: 'Error while applying AST transformer: {name}'
+log.exec_hook_failed: 'Error while running exec hook: {name}'
+log.module_load_failed: 'Error while loading module: {name}'
+log.module_run_failed: 'Error while running module: {name}'
+log.module_metadata_failed: Could not load the metadata of module {name}, ignoring metadata
+log.module_metadata_missing: No metadata found in module {name}
+log.module_running: Running module {name}...
+setup.welcome: Welcome to the Kurpy setup
+setup.step1_title: 'Step 1 of 2: Telegram API credentials'
+setup.step1_body: |-
+  Kurpy uses the Telegram API, so you need to register your own app.
+    1. Go to https://my.telegram.org
+    2. Log in with your Telegram account
+    3. Open "API development tools"
+    4. Create your app. Any title and short name will do; other fields can stay empty.
+  You will receive an api_id and an api_hash.
+setup.api_id_prompt: 'api_id: '
+setup.api_id_invalid: api_id must consist of digits only.
+setup.api_hash_prompt: 'api_hash: '
+setup.api_wrong: The api_id or api_hash is incorrect, please try again.
+setup.step2_title: 'Step 2 of 2: Log in to Telegram'
+setup.login_required: You need to log in to your Telegram account.
+setup.login_success: Login successful.
+login.phone_prompt: 'Your phone number (example: +15551234567): '
+login.phone_invalid: The phone number is invalid. Include the country code.
+login.flood: Too many attempts. Try again in {seconds} seconds.
+login.code_sent: The confirmation code was sent through Telegram.
+login.code_prompt: 'Confirmation code: '
+login.code_invalid: The code is incorrect, please try again.
+login.code_expired: The confirmation code has expired. Run Kurpy again.
+login.no_account: No Telegram account was found for this phone number. Create an account in the official Telegram app first.
+login.password_hint: 'Two-step verification password hint: {hint}'
+login.password_prompt: 'Two-step verification password: '
+login.password_invalid: The password is incorrect, please try again.
+ping.text: |-
+  Pong!
+  Running on {user}@{host}
+  Version: {version}
+restart.done: Restarted successfully
+update.not_git: To update, Kurpy must be installed from a git repository (git clone)
+update.git_missing: Git is not installed or was not found in PATH
+update.failed: |-
+  The update failed:
+  {details}
+update.up_to_date: Already up to date
+update.done: 'Updated successfully. Current version: {version}'
+run.reply_needed: Reply to a message that contains the code to run
+modules.reply_or_code: Reply to a message or provide the code as an argument
+modules.name_unknown: Could not determine the module name. Use modules.add('name') to specify it
+modules.name_invalid: 'Invalid module name: {name}. Only letters, digits, underscore and hyphen are allowed'
+modules.added: |-
+  Module {name} added.
+  The module code will run every time Kurpy starts.
+modules.added_and_run: |-
+  Module {name} added and executed.
+  The module code will run every time Kurpy starts.
+modules.not_found: No module named {name}.
+modules.share_failed: 'Could not send module {name} as a file'
+modules.removed: Module {name} removed.
+modules.empty: |-
+  You have no modules.
+  To make code a module, reply to it and send modules.add('name').
+  See help('modules') for details.
+modules.list: |-
+  Your modules:
+  {items}
+
+  Manage modules with modules.add(name) and modules.remove(name).
+  See help('modules') for details.
+help.title: Kurpy Help
+help.more_info: |-
+  For details type {example}.
+  {label} {keys}
+help.topics_label: 'Topics:'
+help.not_found_title: Topic not found
+help.not_found: |-
+  {title}: {topic}
+  Available categories: {keys}
+  Type {example} to see all commands.
+sh.empty: The command is empty
+sh.start_failed: 'Could not start the command: {reason}'
+sh.timeout: 'Timed out: the command did not finish within {seconds} seconds and was stopped'
+sh.no_output: No output
+sh.exit_code: 'Exit code: {code}'
+sysinfo.unknown: unknown
+sysinfo.uptime_value: '{hours} h {minutes} min'
+sysinfo.text: |-
+  System: {os}
+  Python: {python}
+  Kurpy: {version}
+  CPU: {cpus} cores
+  Memory: {memory}
+  Disk: {disk}
+  Uptime: {uptime}
+info.none: none
+info.message: 'Message: {id}'
+info.chat: |-
+  Chat: {title} ({id})
+  Chat type: {type}
+info.user: 'Sender: {name} ({id})'
+info.username: 'Username: {username}'
+error.message_only: 'This function only works in a chat message.'
+info.about: 'About: {text}'
+info.members: 'Members: {count}'
+files.message_not_found: 'Message not found: {value}'
+files.name_invalid: 'Invalid file name: {value}'
+info.not_found: 'Not found: {value}'
+purge.invalid: The number of messages to delete must be between 1 and {max}
+purge.deleted: '{count} messages deleted'
+files.missing: 'File not found: {path}'
+files.not_file: 'Not a file: {path}'
+files.reply_needed: Reply to a message with media to download it
+files.no_media: The replied message has no media to download
+files.download_failed: The file could not be downloaded
+files.uploading: Uploading
+files.downloading: Downloading
+files.downloaded: 'Downloaded: {path}'
+log.secret_delete_failed: The message containing the secret value could not be deleted
+log.marks_save_failed: 'Could not save message marks: {name}'
+log.history_save_failed: Could not save the code history
+history.empty: No code has been run yet
+history.list: |-
+  Recently run code (1 is newest):
+  {items}
+
+  Type history.run(index) to run one again.
+history.failed_mark: '  [error]'
+history.invalid: 'Invalid index: {value}'
+history.cleared: Code history cleared
+snippets.name_needed: 'Give the snippet a name: snippets.save("name")'
+snippets.name_invalid: 'Invalid snippet name: {name}. Only letters, digits, underscore and hyphen are allowed'
+snippets.reply_or_code: Reply to a message or pass the code as the second argument
+snippets.saved: Snippet {name} saved
+snippets.not_found: No snippet named {name}
+snippets.removed: Snippet {name} deleted
+snippets.empty: |-
+  No snippets saved.
+  Reply to some code and type snippets.save("name") to save it.
+snippets.list: |-
+  Your snippets:
+  {items}
+
+  Type snippets.run(name) to run one, snippets.show(name) to see it.
+logs.invalid: The number of lines must be between 1 and {max}
+logs.empty: The log is empty
+logs.read_failed: 'Could not read the log: {reason}'
+backup.failed: 'Could not create the backup: {reason}'
+backup.done: |-
+  Backup sent to your Saved Messages chat: {name}
+  It contains config.yml (including your API credentials), modules, snippets and history. The session file is not included; if you restore it you will have to log in again.
+settings.list: |-
+  Settings:
+  {items}
+
+  Use settings("key", value) to change one and settings("key", reset=True) to reset it.
+  API credentials and proxy cannot be changed from chat.
+settings.item: '{name} = {value}  (default: {default})'
+settings.hidden: hidden
+settings.unknown: 'Unknown setting: {name}'
+settings.protected: '{name} cannot be shown or changed from chat. Edit config.yml by hand'
+settings.invalid: 'Invalid value ({name}): {reason}'
+settings.set: '{name} = {value}'
+settings.reset: '{name} was reset to its default'
+settings.restart_needed: ' (takes effect after Kurpy restarts)'
+settings.expect_number: must be a number, 0 or greater
+settings.expect_bool: must be True or False
+settings.expect_language: 'must be one of: {choices}'
+settings.expect_level: must be DEBUG, INFO, WARNING, ERROR or CRITICAL
+settings.expect_list: must be a list of strings
+log.json_broken: Could not read {path}, the broken file was kept as {backup}
+log.job_invalid: 'Skipped an invalid job record: {item}'
+log.jobs_save_failed: Could not save the jobs
+log.job_failed: Job {name} failed
+log.job_notify_failed: Could not send the failure notice for job {name}
+log.alias_conflict: 'Could not load alias {name}: another definition with the same name exists'
+unit.seconds: '{value} s'
+unit.minutes: '{value} min'
+unit.hours: '{value} h'
+unit.days: '{value} d'
+alias.name_needed: 'Give the alias a name: alias.add("name", "code")'
+alias.name_invalid: 'Invalid alias name: {name}. It must be a valid Python name'
+alias.name_reserved: The name {name} is already in use, choose another
+alias.reply_or_code: Reply to a message or pass the code as the second argument
+alias.added: Alias {name} saved. Call it with {name}(); arguments arrive in the args list inside the code
+alias.not_found: No alias named {name}
+alias.removed: Alias {name} deleted
+alias.too_deep: The call to {name} was nested too deeply and was stopped
+alias.empty: |-
+  You have no aliases.
+  Add one with alias.add("name", "code").
+alias.list: |-
+  Your aliases:
+  {items}
+
+  Type alias.remove(name) to delete one, alias.show(name) to see its code.
+every.name_needed: 'Give the job a name: every.add("name", "5m", "code")'
+every.name_invalid: 'Invalid job name: {name}. Only letters, digits, underscore and hyphen are allowed'
+every.interval_invalid: 'Invalid schedule: {value}. Examples: 30, "30s", "5m", "2h", "1d" (at least {min} seconds), cron "0 9 * * 1-5" or "daily 09:00"'
+every.reply_or_code: Reply to a message or pass the code as the third argument
+every.added: 'Job {name} added: {interval}'
+every.replaced: 'Job {name} updated: {interval}'
+every.not_found: No job named {name}
+every.removed: Job {name} deleted
+every.paused: Job {name} paused
+every.resumed: Job {name} resumed
+every.state_active: active
+every.state_paused: paused
+every.none: none
+every.now: now
+every.empty: |-
+  No jobs.
+  Add one with every.add("name", "5m", "code").
+every.item: '{index}. {name} - every {interval} - {state} - next: {next}'
+every.list: |-
+  Your jobs:
+  {items}
+
+  Type every.show(name) for details, every.pause(name) to pause one.
+every.show: |-
+  Job: {name}
+  State: {state}
+  Interval: {interval}
+  Next run: {next}
+  Runs: {runs}
+  Last run: {last}
+  Last error: {error}
+
+  {code}
+every.failed: 'Scheduled job {name} failed: {error}'
+every.auto_paused: The job was paused after {count} failures in a row. Fix the problem and type every.resume(name).
+help.group_hint: |-
+  For details type {example}.
+  A command name works as a topic too.
+downloads.empty: "No downloaded files"
+downloads.list: "Downloads (1 is newest):\n{items}\n\nType downloads.remove(index) to delete one, downloads.clear() to delete all."
+downloads.item: "{index}. {name} ({size})"
+downloads.invalid: "Not among the downloads: {value}"
+downloads.removed: "{name} deleted"
+downloads.cleared: "{count} files deleted"
+files.delete_failed: "Could not delete the file ({path}): {reason}"
+files.uploaded_deleted: "File sent, local copy deleted: {path}"
+ai.bad_response: The AI provider returned an unexpected response.
+ai.context_prompt: |-
+  The following message is given as context:
+
+  {context}
+ai.default_question: Explain this briefly.
+ai.empty_answer: The AI returned an empty answer.
+ai.fix_prompt: |-
+  This Python code raised an error. Briefly explain the cause and give the corrected code.
+
+  Code:
+  {code}
+
+  Error:
+  {error}
+ai.http_error: 'The AI request failed (HTTP {status}): {details}'
+ai.network_error: 'Could not reach the AI provider: {reason}'
+ai.no_key: No API key. Save it with secrets.set("{name}", "key") or define the {name} environment variable.
+ai.nothing_to_fix: No error to fix. Run some code that fails first.
+ai.system: You are a short and clear assistant working inside Kurpy, a Telegram Python runner. Answer in English. Use plain text and no Markdown headings. If code is needed, write only the code.
+ai.usage: 'Usage: ask("question"). If you reply to a message and type ask(), that message becomes the context.'
+cd.changed: 'Working directory changed: {path}'
+cd.current: 'Working directory: {path}'
+cd.missing: 'Folder not found: {path}'
+check.invalid: The code is not valid.
+check.ok: Syntax is valid, no undefined names found.
+check.problems: |-
+  {count} possible problems:
+  {items}
+check.syntax: 'Syntax error (line {line}): {reason}'
+check.unused_import: 'Unused import: {name} (line {line})'
+note.error_truncated: 'The error is long, so its start was cut. Type trace() for the full text.'
+check.undefined: '{name} may be undefined (line {line})'
+confirm.cancelled: The pending action was cancelled.
+confirm.downloads: Delete {count} downloaded files
+confirm.install: |-
+  A remote module will be installed: {name}
+  Source: {url}
+  Digest: {sha}
+
+  {preview}
+confirm.nothing: Nothing is waiting for confirmation.
+confirm.purge: Delete your last {count} messages
+confirm.required: |-
+  Confirmation required: {action}
+  Type yes() within {seconds} seconds to continue, or no() to cancel.
+confirm.sh: 'Run the command: {command}'
+confirm.update: 'Remote modules will be updated: {names}'
+doc.defined_in: 'Defined in: {file}:{line}'
+doc.no_doc: No documentation.
+error.at_line: 'Line {line}: {text}'
+error.memory_limit: 'Memory limit exceeded ({mb} MB): the code was stopped'
+error.output_limit: 'Output limit exceeded ({kb} KB): the code was stopped'
+fmt.failed: 'Formatting failed: {details}'
+fmt.timeout: Formatting timed out.
+fmt.unavailable: No formatter found. Install one with pip("ruff").
+hint.module_missing: 'Hint: install it with pip("{name}").'
+http.scheme: 'Only http and https addresses are supported: {url}'
+http.too_large: The response exceeds the {mb} MB limit
+inspect.empty: No public attributes.
+inspect.fields: 'Fields ({count}):'
+inspect.header: 'Type: {type}'
+inspect.methods: 'Methods ({count}):'
+log.file_failed: 'Could not send file: {name}'
+log.image_failed: Could not send image
+log.image_photo_failed: Could not send image as a photo, trying as a file
+log.output_tag_failed: 'Could not apply output tag: {tag}'
+log.post_eval_failed: 'Post-eval callback failed: {name}'
+log.render_failed: Could not render the output, using plain text
+log.trigger_dispatch_failed: Error while dispatching triggers
+log.trigger_failed: 'Trigger failed: {name}'
+log.trigger_invalid: 'Skipped invalid trigger record: {item}'
+log.trigger_notify_failed: 'Could not report trigger failure: {name}'
+log.triggers_save_failed: Could not save triggers
+log.vars_load_failed: Could not load variables
+log.vars_save_failed: Could not save variables
+modules.install_download_failed: 'Could not download the module: {source}'
+modules.install_invalid: 'Invalid source: {source}. Usage: modules.install("user/repo") or a .py address.'
+modules.install_usage: 'Usage: modules.install("user/repo") or modules.install("https://.../module.py")'
+modules.installed: 'Module installed and run: {name}'
+modules.update_none: No modules to update.
+modules.updated: 'Modules updated: {names}'
+note.output_cut: '... output cut at the {kb} KB limit'
+note.output_raw: The output was sent as a separate plain-text message.
+note.output_saved: The output was sent to Saved Messages.
+on.added: 'Trigger added: {name}'
+on.any_chat: all chats
+on.auto_paused: The trigger was paused after {count} failures in a row.
+on.cooldown_invalid: The cooldown must be zero or a positive number.
+on.empty: No triggers. Add one with on.message("name", "pattern", "code").
+on.failed: 'Trigger {name} failed: {error}'
+on.item: '{index}. {name} - {kind} ({state})'
+on.list: |-
+  Triggers:
+  {items}
+on.name_invalid: 'Invalid trigger name: {name}'
+on.name_needed: 'Give the trigger a name: on.message("name", "pattern", "code")'
+on.not_found: 'Trigger not found: {name}'
+on.pattern_invalid: 'Invalid regular expression: {reason}'
+on.pattern_needed: Give a pattern (regular expression).
+on.paused: 'Trigger paused: {name}'
+on.removed: 'Trigger removed: {name}'
+on.replaced: 'Trigger updated: {name}'
+on.resumed: 'Trigger resumed: {name}'
+on.show: |-
+  Trigger: {name}
+  Type: {kind}
+  State: {state}
+  Chat: {chat}
+  Runs: {runs}
+  Last run: {last}
+  Last error: {error}
+
+  {code}
+out.cleared: Result history cleared.
+out.empty: No results yet.
+out.list: |-
+  Recent results:
+  {items}
+pip.failed: |-
+  pip failed:
+  {details}
+pip.installed: 'Installed: {names}'
+pip.invalid: 'Invalid package name: {name}'
+pip.list: |-
+  {count} packages:
+  {items}
+pip.none: No matching packages.
+pip.removed: 'Removed: {names}'
+pip.start_failed: 'Could not start pip: {reason}'
+pip.timeout: pip did not finish within {seconds} seconds
+pip.usage: 'Usage: pip("package") or pip("package>=1.0", upgrade=True)'
+pip.venv_note: Packages were installed into the virtual environment {path}. Kurpy itself does not use it; py() and sh() do.
+profile.syntax: 'Syntax error: {reason}'
+qr.missing: 'The qrcode package is required for QR codes: pip("qrcode[pil]")'
+rich.image_failed: Could not send the image.
+rich.image_sent: Image sent.
+rich.matplotlib_missing: 'matplotlib is required: pip("matplotlib")'
+rich.no_figure: No figure to draw. Type plot(x, y).
+rich.table_csv: The table has {rows} rows and {columns} columns. The full table was sent as table.csv.
+secrets.empty: No secrets saved.
+secrets.list: |-
+  Secrets:
+  {items}
+secrets.name_invalid: 'Invalid name: {name}. The name must be a Python identifier.'
+secrets.not_found: 'Secret not found: {name}'
+secrets.removed: 'Secret removed: {name}'
+secrets.saved: 'Secret saved: {name}'
+secrets.delete_failed: "{name} was saved but the message containing the value could not be deleted. Delete the message manually."
+secrets.usage: 'Usage: secrets.set("NAME", "value"). The message that contains the value is deleted automatically.'
+settings.edit_cancelled: Editing cancelled.
+settings.edit_pick: |-
+  Type the number of the setting you want to edit (q to quit):
+  {items}
+settings.edit_prompt: |-
+  {name} = {value} (default: {default})
+  Type the new value ({kind}). Type - to reset to the default, q to quit.
+settings.expect_provider: must be anthropic or openai
+settings.expect_url: must be an address starting with http:// or https://, or empty
+settings.expect_text: must be text
+settings.kind_bool: true or false
+settings.kind_choice: one of the allowed values
+settings.kind_list: comma-separated list
+settings.kind_number: number
+settings.kind_text: text
+short.failed: Shortening failed (HTTP {status})
+short.invalid: 'Invalid address: {url}'
+snippets.export_failed: Could not send the file.
+snippets.exported: 'Sent: {name}'
+snippets.load_invalid: The file could not be read or is not valid.
+snippets.load_none: No valid snippets to import were found.
+snippets.load_reply: Reply to a message that contains a .py or .zip file.
+snippets.load_skipped: 'Skipped: {names}'
+snippets.load_too_large: The file is too large.
+snippets.load_type: Only .py and .zip files are supported.
+snippets.loaded: '{count} snippets imported: {names}'
+timeit.result: '{number} loops, best of {repeat}: {time} per loop'
+timeit.syntax: 'Syntax error: {reason}'
+tr.failed: Translation failed (HTTP {status})
+trace.empty: No error recorded.
+trace.sent: The full traceback was sent as traceback.txt.
+vars.cleared: '{count} variables removed.'
+vars.empty: No user variables.
+vars.item: '{name}: {type} ({size}) {preview}'
+vars.list: |-
+  Variables:
+  {items}
+vars.load_failed: 'Could not load: {reason}'
+vars.loaded: '{count} variables loaded.'
+vars.name_needed: Give the name of the variable to remove.
+vars.no_file: There is no saved variables file.
+vars.not_found: 'Variable not found: {name}'
+vars.removed: '{count} variables removed.'
+vars.save_failed: 'Could not save: {reason}'
+vars.saved: '{count} variables saved.'
+vars.skipped: 'Skipped variables: {names}'
+venv.active: 'Virtual environment: {path}'
+venv.create_failed: |-
+  Could not create the virtual environment:
+  {details}
+venv.created: 'Virtual environment created and activated: {path}'
+venv.exists: 'The folder is not empty: {path}'
+venv.invalid: 'Not a valid virtual environment: {path}'
+venv.none: No virtual environment is active.
+venv.off: Virtual environment deactivated.
+error.no_code_in_reply: No code found in the replied message.
+error.code_or_reply: Write the code as an argument or reply to a message that contains code.
+error.config_invalid: '{path} could not be read: {reason}. Fix the file and start Kurpy again.'
+error.config_position: 'line {line}, column {column}: {problem}'
+error.config_not_mapping: 'the file must contain "key: value" settings'
+log.level_invalid: 'Unknown log level: {value}. Using INFO.'
+log.flush_failed: 'Could not save pending data: {name}'
+setup.api_hash_empty: api_hash cannot be empty.

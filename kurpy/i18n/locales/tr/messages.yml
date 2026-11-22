@@ -1,0 +1,496 @@
+language.name: Türkçe
+title.result: Sonuç
+title.running: Çalışıyor
+title.error: Hata
+label.duration: 'Süre: {value}'
+duration.seconds: '{value} sn'
+duration.minutes: '{minutes} dk {seconds} sn'
+warning.edit_again: Kodu çalıştırmak için mesajı yeniden düzenleyin
+note.output_sent_as_file: Çıktı uzun olduğu için tamamı {name} dosyası olarak gönderildi.
+note.output_truncated: Çıktı uzun olduğu için kısaltıldı ve dosya olarak gönderilemedi.
+error.eval_timeout: 'Zaman aşımı: kod {seconds} saniye içinde tamamlanamadı'
+error.root_key_unsettable: Kök anahtar silinemez
+error.command_failed: '{command} komutu {code} koduyla sonlandı'
+error.not_a_dict: '{path} bir sözlük değil'
+error.unsupported_type: '{type} desteklenmiyor'
+error.index_out_of_range: 'İndeks aralık dışında: {index}'
+error.expected_str_or_int: str veya int bekleniyordu, {type} verildi
+error.transformer_syntax: Yalnızca `obj[str] = func` ve `obj[int] = (str, func)` sözdizimleri desteklenir
+error.tokenize_failed: ast.parse() başarılı olduğu halde sözcüklere ayırma başarısız oldu, bu durum olmamalıydı
+error.invalid_code: Geçersiz kod verildi
+error.module_name_mismatch: 'Geçersiz modül adı. Beklenen: {expected}, bulunan: {found}'
+error.api_id_value: 'api_id geçersiz: {value}. api_id yalnızca rakamlardan oluşmalıdır. Değeri {path} dosyasında veya KURPY_API_ID ortam değişkeninde düzeltin.'
+error.credentials_missing: api_id ve api_hash tanımlı değil
+failure.api_rejected: Telegram, api_id veya api_hash değerini reddetti. Değerleri {path} dosyasında kontrol edin.
+failure.session_invalid: Oturum geçersiz veya sonlandırılmış. {path} dosyasını silip Kurpy'yi yeniden başlatın.
+failure.network: Telegram sunucularına bağlanılamadı. İnternet bağlantınızı ve proxy ayarlarını (core.proxy) kontrol edin.
+failure.no_terminal: Kurulum etkileşimli bir terminal gerektirir. Giriş yapmak için Kurpy'yi bir kez terminalde çalıştırın, sonra arka planda çalıştırabilirsiniz.
+failure.unexpected: Beklenmeyen bir hata oluştu. Ayrıntılar için günlüğe bakın.
+log.starting: Kurpy başlatılıyor...
+log.loading_modules: Modüller yükleniyor...
+log.running: Kurpy çalışıyor. Durdurmak için Ctrl+C tuşlarına basın.
+log.stopping: Kurpy kapatılıyor...
+log.pycache_failed: '__pycache__ silinemedi: {path}'
+log.start_failed: 'Kurpy başlatılamadı: {reason}'
+log.error_details: Hata ayrıntısı
+log.device_model_failed: Cihaz modeli algılanamadı
+log.signal_failed: '{name} işleyicisi kaydedilemedi'
+log.language_unsupported: 'Desteklenmeyen dil: {value}. Varsayılan dil kullanılıyor.'
+log.message_failed: 'Mesaj işlenirken hata oluştu: {chat}/{id}'
+log.error_message_failed: Hata mesajı gönderilemedi
+log.message_fetch_failed: Mesaj {chat}/{id} güncel hâliyle alınamadı
+log.code_transformer_failed: 'Kod dönüştürücü uygulanırken hata: {name}'
+log.ast_transformer_failed: 'AST dönüştürücü uygulanırken hata: {name}'
+log.exec_hook_failed: 'Çalıştırma kancası çalışırken hata: {name}'
+log.module_load_failed: 'Modül yüklenirken hata oluştu: {name}'
+log.module_run_failed: 'Modül çalıştırılırken hata oluştu: {name}'
+log.module_metadata_failed: '{name} modülünün üst verileri yüklenemedi, üst veriler yok sayılıyor'
+log.module_metadata_missing: '{name} modülünde üst veri bulunamadı'
+log.module_running: '{name} modülü çalıştırılıyor...'
+setup.welcome: Kurpy kurulumuna hoş geldiniz
+setup.step1_title: 'Adım 1 / 2: Telegram API bilgileri'
+setup.step1_body: |-
+  Kurpy, Telegram API kullandığı için kendi uygulamanızı kaydetmeniz gerekir.
+    1. https://my.telegram.org adresine gidin
+    2. Telegram hesabınızla giriş yapın
+    3. "API development tools" bölümüne girin
+    4. Uygulamanızı oluşturun. Başlık ve kısa ad olarak istediğinizi yazabilirsiniz, diğer alanlar boş kalabilir.
+  Sonunda api_id ve api_hash değerlerini alacaksınız.
+setup.api_id_prompt: 'api_id: '
+setup.api_id_invalid: api_id yalnızca rakamlardan oluşmalıdır.
+setup.api_hash_prompt: 'api_hash: '
+setup.api_wrong: api_id veya api_hash hatalı, tekrar deneyin.
+setup.step2_title: 'Adım 2 / 2: Telegram hesabına giriş'
+setup.login_required: Telegram hesabına giriş yapmanız gerekiyor.
+setup.login_success: Giriş başarılı.
+login.phone_prompt: 'Telefon numaranız (örnek: +905551112233): '
+login.phone_invalid: Telefon numarası geçersiz. Ülke koduyla birlikte yazın.
+login.flood: Çok fazla deneme yapıldı. {seconds} saniye sonra tekrar deneyin.
+login.code_sent: Doğrulama kodu Telegram üzerinden gönderildi.
+login.code_prompt: 'Doğrulama kodu: '
+login.code_invalid: Kod hatalı, tekrar deneyin.
+login.code_expired: Doğrulama kodunun süresi doldu. Kurpy komutunu yeniden çalıştırın.
+login.no_account: Bu telefon numarasına ait bir Telegram hesabı bulunamadı. Önce resmi Telegram uygulamasından hesap oluşturun.
+login.password_hint: 'İki adımlı doğrulama parolası ipucu: {hint}'
+login.password_prompt: 'İki adımlı doğrulama parolası: '
+login.password_invalid: Parola hatalı, tekrar deneyin.
+ping.text: |-
+  Pong!
+  Çalıştığı yer: {user}@{host}
+  Sürüm: {version}
+restart.done: Yeniden başlatma tamamlandı
+update.not_git: Güncelleme için Kurpy bir git deposundan (git clone) kurulmuş olmalı
+update.git_missing: Git kurulu değil veya PATH içinde bulunamadı
+update.failed: |-
+  Güncelleme başarısız oldu:
+  {details}
+update.up_to_date: Zaten güncel
+update.done: 'Güncelleme tamamlandı. Geçerli sürüm: {version}'
+run.reply_needed: Çalıştırılacak kod için bir mesaja yanıt verin
+modules.reply_or_code: Bir mesaja yanıt verin veya kodu argüman olarak girin
+modules.name_unknown: Modül adı belirlenemedi. Adı belirtmek için modules.add('ad') kullanın
+modules.name_invalid: 'Geçersiz modül adı: {name}. Yalnızca harf, rakam, alt çizgi ve tire kullanılabilir'
+modules.added: |-
+  {name} modülü eklendi.
+  Modülün kodu Kurpy her başladığında çalıştırılacak.
+modules.added_and_run: |-
+  {name} modülü eklendi ve çalıştırıldı.
+  Modülün kodu Kurpy her başladığında çalıştırılacak.
+modules.not_found: '{name} adlı modül bulunamadı.'
+modules.share_failed: '{name} modülü dosya olarak gönderilemedi'
+modules.removed: '{name} modülü silindi.'
+modules.empty: |-
+  Hiç modülünüz yok.
+  Bir kodu modül yapmak için koda yanıt verip modules.add('ad') yazın.
+  Ayrıntılar için help('modules') yazın.
+modules.list: |-
+  Modülleriniz:
+  {items}
+
+  Modülleri modules.add(ad) ve modules.remove(ad) ile yönetebilirsiniz.
+  Ayrıntılar için help('modules') yazın.
+help.title: Kurpy Yardım
+help.more_info: |-
+  Ayrıntı için {example} yazın.
+  {label} {keys}
+help.topics_label: 'Konular:'
+help.not_found_title: Konu bulunamadı
+help.not_found: |-
+  {title}: {topic}
+  Kullanılabilir kategoriler: {keys}
+  Tüm komutlar için {example} yazın.
+sh.empty: Çalıştırılacak komut boş
+sh.start_failed: 'Komut başlatılamadı: {reason}'
+sh.timeout: 'Zaman aşımı: komut {seconds} saniye içinde bitmedi ve durduruldu'
+sh.no_output: Çıktı yok
+sh.exit_code: 'Çıkış kodu: {code}'
+sysinfo.unknown: bilinmiyor
+sysinfo.uptime_value: '{hours} sa {minutes} dk'
+sysinfo.text: |-
+  Sistem: {os}
+  Python: {python}
+  Kurpy: {version}
+  İşlemci: {cpus} çekirdek
+  Bellek: {memory}
+  Disk: {disk}
+  Çalışma süresi: {uptime}
+info.none: yok
+info.message: 'Mesaj: {id}'
+info.chat: |-
+  Sohbet: {title} ({id})
+  Sohbet türü: {type}
+info.user: 'Gönderen: {name} ({id})'
+info.username: 'Kullanıcı adı: {username}'
+error.message_only: 'Bu işlev yalnızca sohbet mesajında çalışır.'
+info.about: 'Hakkında: {text}'
+info.members: 'Üye sayısı: {count}'
+files.message_not_found: 'Mesaj bulunamadı: {value}'
+files.name_invalid: 'Geçersiz dosya adı: {value}'
+info.not_found: 'Bulunamadı: {value}'
+purge.invalid: Silinecek mesaj sayısı 1 ile {max} arasında olmalı
+purge.deleted: '{count} mesaj silindi'
+files.missing: 'Dosya bulunamadı: {path}'
+files.not_file: 'Bu bir dosya değil: {path}'
+files.reply_needed: İndirilecek medya için bir mesaja yanıt verin
+files.no_media: Yanıtlanan mesajda indirilecek medya yok
+files.download_failed: Dosya indirilemedi
+files.uploading: Yükleniyor
+files.downloading: İndiriliyor
+files.downloaded: 'İndirildi: {path}'
+log.secret_delete_failed: Gizli değeri içeren mesaj silinemedi
+log.marks_save_failed: 'Mesaj işaretleri kaydedilemedi: {name}'
+log.history_save_failed: Kod geçmişi kaydedilemedi
+history.empty: Henüz çalıştırılmış kod yok
+history.list: |-
+  Son çalıştırılan kodlar (1 en yeni):
+  {items}
+
+  Tekrar çalıştırmak için history.run(sıra) yazın.
+history.failed_mark: '  [hata]'
+history.invalid: 'Geçersiz sıra: {value}'
+history.cleared: Kod geçmişi temizlendi
+snippets.name_needed: 'Parça adı belirtin: snippets.save("ad")'
+snippets.name_invalid: 'Geçersiz parça adı: {name}. Yalnızca harf, rakam, alt çizgi ve tire kullanılabilir'
+snippets.reply_or_code: Bir mesaja yanıt verin veya kodu ikinci argüman olarak girin
+snippets.saved: '{name} parçası kaydedildi'
+snippets.not_found: '{name} adlı parça bulunamadı'
+snippets.removed: '{name} parçası silindi'
+snippets.empty: |-
+  Kayıtlı parça yok.
+  Bir koda yanıt verip snippets.save("ad") yazarak kaydedebilirsiniz.
+snippets.list: |-
+  Kod parçalarınız:
+  {items}
+
+  Çalıştırmak için snippets.run(ad), görmek için snippets.show(ad) yazın.
+logs.invalid: Satır sayısı 1 ile {max} arasında olmalı
+logs.empty: Günlük boş
+logs.read_failed: 'Günlük okunamadı: {reason}'
+backup.failed: 'Yedek oluşturulamadı: {reason}'
+backup.done: |-
+  Yedek Kayıtlı Mesajlar sohbetine gönderildi: {name}
+  İçinde config.yml (API bilgileriniz dahil), modüller, parçalar ve geçmiş var. Oturum dosyası yedeğe dahil değildir, geri yüklerseniz yeniden giriş yapmanız gerekir.
+settings.list: |-
+  Ayarlar:
+  {items}
+
+  Değiştirmek için settings("anahtar", değer), sıfırlamak için settings("anahtar", reset=True) yazın.
+  API bilgileri ve proxy sohbetten değiştirilemez.
+settings.item: '{name} = {value}  (varsayılan: {default})'
+settings.hidden: gizli
+settings.unknown: 'Bilinmeyen ayar: {name}'
+settings.protected: '{name} sohbetten gösterilemez veya değiştirilemez. config.yml dosyasını elle düzenleyin'
+settings.invalid: 'Geçersiz değer ({name}): {reason}'
+settings.set: '{name} = {value}'
+settings.reset: '{name} varsayılana döndü'
+settings.restart_needed: ' (Kurpy yeniden başlatılınca etkili olur)'
+settings.expect_number: 0 veya daha büyük bir sayı olmalı
+settings.expect_bool: True veya False olmalı
+settings.expect_language: 'şunlardan biri olmalı: {choices}'
+settings.expect_level: DEBUG, INFO, WARNING, ERROR veya CRITICAL olmalı
+settings.expect_list: metin listesi olmalı
+log.json_broken: '{path} okunamadı, bozuk dosya {backup} olarak saklandı'
+log.job_invalid: 'Geçersiz görev kaydı atlandı: {item}'
+log.jobs_save_failed: Görevler kaydedilemedi
+log.job_failed: '{name} görevi hata verdi'
+log.job_notify_failed: '{name} görevinin hata bildirimi gönderilemedi'
+log.alias_conflict: 'Takma ad {name} yüklenemedi: aynı adlı başka bir tanım var'
+unit.seconds: '{value} sn'
+unit.minutes: '{value} dk'
+unit.hours: '{value} sa'
+unit.days: '{value} g'
+alias.name_needed: 'Takma ad belirtin: alias.add("ad", "kod")'
+alias.name_invalid: 'Geçersiz takma ad: {name}. Geçerli bir Python adı olmalı'
+alias.name_reserved: '{name} adı zaten kullanılıyor, başka bir ad seçin'
+alias.reply_or_code: Bir mesaja yanıt verin veya kodu ikinci argüman olarak girin
+alias.added: '{name} takma adı kaydedildi. Çağırmak için {name}() yazın; argümanlar kodda args listesinde gelir'
+alias.not_found: '{name} adlı takma ad bulunamadı'
+alias.removed: '{name} takma adı silindi'
+alias.too_deep: '{name} çağrısı çok fazla iç içe geçti, durduruldu'
+alias.empty: |-
+  Takma adınız yok.
+  alias.add("ad", "kod") ile ekleyebilirsiniz.
+alias.list: |-
+  Takma adlarınız:
+  {items}
+
+  Silmek için alias.remove(ad), kodu görmek için alias.show(ad) yazın.
+every.name_needed: 'Görev adı belirtin: every.add("ad", "5m", "kod")'
+every.name_invalid: 'Geçersiz görev adı: {name}. Yalnızca harf, rakam, alt çizgi ve tire kullanılabilir'
+every.interval_invalid: 'Geçersiz zamanlama: {value}. Örnekler: 30, "30s", "5m", "2h", "1d" (en az {min} saniye), cron "0 9 * * 1-5" veya "her gün 09:00"'
+every.reply_or_code: Bir mesaja yanıt verin veya kodu üçüncü argüman olarak girin
+every.added: '{name} görevi eklendi: {interval}'
+every.replaced: '{name} görevi güncellendi: {interval}'
+every.not_found: '{name} adlı görev bulunamadı'
+every.removed: '{name} görevi silindi'
+every.paused: '{name} görevi duraklatıldı'
+every.resumed: '{name} görevi devam ettirildi'
+every.state_active: etkin
+every.state_paused: duraklatıldı
+every.none: yok
+every.now: şimdi
+every.empty: |-
+  Görev yok.
+  every.add("ad", "5m", "kod") ile ekleyebilirsiniz.
+every.item: '{index}. {name} - her {interval} - {state} - sonraki: {next}'
+every.list: |-
+  Görevleriniz:
+  {items}
+
+  Ayrıntı için every.show(ad), duraklatmak için every.pause(ad) yazın.
+every.show: |-
+  Görev: {name}
+  Durum: {state}
+  Aralık: {interval}
+  Sonraki çalışma: {next}
+  Çalışma sayısı: {runs}
+  Son çalışma: {last}
+  Son hata: {error}
+
+  {code}
+every.failed: 'Zamanlanmış görev {name} hata verdi: {error}'
+every.auto_paused: Üst üste {count} hata nedeniyle görev duraklatıldı. Sorunu giderip every.resume(ad) yazın.
+help.group_hint: |-
+  Ayrıntı için {example} yazın.
+  Konu olarak komut adı da kullanılabilir.
+downloads.empty: "İndirilen dosya yok"
+downloads.list: "İndirilenler (1 en yeni):\n{items}\n\nSilmek için downloads.remove(sıra), hepsini silmek için downloads.clear() yazın."
+downloads.item: "{index}. {name} ({size})"
+downloads.invalid: "İndirilenler arasında yok: {value}"
+downloads.removed: "{name} silindi"
+downloads.cleared: "{count} dosya silindi"
+files.delete_failed: "Dosya silinemedi ({path}): {reason}"
+files.uploaded_deleted: "Dosya gönderildi, yerel kopya silindi: {path}"
+ai.bad_response: Yapay zeka sağlayıcısından beklenmeyen bir yanıt geldi.
+ai.context_prompt: |-
+  Aşağıdaki mesaj bağlam olarak verildi:
+
+  {context}
+ai.default_question: Bunu kısaca açıkla.
+ai.empty_answer: Yapay zeka boş yanıt verdi.
+ai.fix_prompt: |-
+  Şu Python kodu hata verdi. Hatanın nedenini kısaca açıkla ve düzeltilmiş kodu ver.
+
+  Kod:
+  {code}
+
+  Hata:
+  {error}
+ai.http_error: 'Yapay zeka isteği başarısız oldu (HTTP {status}): {details}'
+ai.network_error: 'Yapay zeka sağlayıcısına ulaşılamadı: {reason}'
+ai.no_key: API anahtarı yok. secrets.set("{name}", "anahtar") ile kaydedin veya {name} ortam değişkenini tanımlayın.
+ai.nothing_to_fix: Düzeltilecek bir hata bulunamadı. Önce hata veren bir kod çalıştırın.
+ai.system: Kurpy adlı Telegram Python çalıştırıcısında yardım eden kısa ve net bir asistansın. Türkçe yanıt ver. Düz metin kullan, Markdown başlığı kullanma. Kod gerekiyorsa yalnızca kodu yaz.
+ai.usage: 'Kullanım: ask("soru"). Bir mesajı yanıtlayıp ask() yazarsanız o mesaj bağlam olur.'
+cd.changed: 'Çalışma dizini değişti: {path}'
+cd.current: 'Çalışma dizini: {path}'
+cd.missing: 'Klasör bulunamadı: {path}'
+check.invalid: Kod geçersiz.
+check.ok: Sözdizimi geçerli, tanımsız ad bulunmadı.
+check.problems: |-
+  {count} olası sorun:
+  {items}
+check.syntax: 'Sözdizimi hatası (satır {line}): {reason}'
+check.unused_import: 'Kullanılmayan içe aktarma: {name} (satır {line})'
+note.error_truncated: 'Hata uzun olduğu için başı kısaltıldı. Tamamı için trace() yazın.'
+check.undefined: '{name} tanımsız olabilir (satır {line})'
+confirm.cancelled: Bekleyen işlem iptal edildi.
+confirm.downloads: '{count} indirilen dosyayı sil'
+confirm.install: |-
+  Uzak modül kurulacak: {name}
+  Kaynak: {url}
+  Özet: {sha}
+
+  {preview}
+confirm.nothing: Onay bekleyen işlem yok.
+confirm.purge: Son {count} mesajınızı sil
+confirm.required: |-
+  Onay gerekiyor: {action}
+  Devam etmek için {seconds} saniye içinde yes(), vazgeçmek için no() yazın.
+confirm.sh: 'Komutu çalıştır: {command}'
+confirm.update: 'Uzak modüller güncellenecek: {names}'
+doc.defined_in: 'Tanım: {file}:{line}'
+doc.no_doc: Açıklama yok.
+error.at_line: 'Satır {line}: {text}'
+error.memory_limit: 'Bellek sınırı aşıldı ({mb} MB): kod durduruldu'
+error.output_limit: 'Çıktı sınırı aşıldı ({kb} KB): kod durduruldu'
+fmt.failed: 'Biçimlendirme başarısız: {details}'
+fmt.timeout: Biçimlendirme zaman aşımına uğradı.
+fmt.unavailable: Biçimlendirici yok. pip("ruff") ile kurun.
+hint.module_missing: 'İpucu: kurmak için pip("{name}") yazın.'
+http.scheme: 'Yalnızca http ve https adresleri desteklenir: {url}'
+http.too_large: Yanıt {mb} MB sınırını aşıyor
+inspect.empty: Genel öznitelik yok.
+inspect.fields: 'Alanlar ({count}):'
+inspect.header: 'Tür: {type}'
+inspect.methods: 'Yöntemler ({count}):'
+log.file_failed: 'Dosya gönderilemedi: {name}'
+log.image_failed: Görsel gönderilemedi
+log.image_photo_failed: Görsel fotoğraf olarak gönderilemedi, dosya olarak deneniyor
+log.output_tag_failed: 'Çıktı etiketi uygulanamadı: {tag}'
+log.post_eval_failed: 'Çalıştırma sonrası işlev hata verdi: {name}'
+log.render_failed: Çıktı işlenemedi, düz metin kullanılıyor
+log.trigger_dispatch_failed: Tetikleyiciler işlenirken hata oluştu
+log.trigger_failed: 'Tetikleyici hata verdi: {name}'
+log.trigger_invalid: 'Geçersiz tetikleyici kaydı atlandı: {item}'
+log.trigger_notify_failed: 'Tetikleyici hatası bildirilemedi: {name}'
+log.triggers_save_failed: Tetikleyiciler kaydedilemedi
+log.vars_load_failed: Değişkenler yüklenemedi
+log.vars_save_failed: Değişkenler kaydedilemedi
+modules.install_download_failed: 'Modül indirilemedi: {source}'
+modules.install_invalid: 'Geçersiz kaynak: {source}. Kullanım: modules.install("kullanıcı/depo") veya bir .py adresi.'
+modules.install_usage: 'Kullanım: modules.install("kullanıcı/depo") veya modules.install("https://.../modul.py")'
+modules.installed: 'Modül kuruldu ve çalıştırıldı: {name}'
+modules.update_none: Güncellenecek modül yok.
+modules.updated: 'Modüller güncellendi: {names}'
+note.output_cut: '... çıktı {kb} KB sınırında kesildi'
+note.output_raw: Çıktı düz metin olarak ayrı mesajda gönderildi.
+note.output_saved: Çıktı Kayıtlı Mesajlar'a gönderildi.
+on.added: 'Tetikleyici eklendi: {name}'
+on.any_chat: tüm sohbetler
+on.auto_paused: Üst üste {count} hata nedeniyle tetikleyici duraklatıldı.
+on.cooldown_invalid: Bekleme süresi sıfır veya pozitif bir sayı olmalı.
+on.empty: Tetikleyici yok. on.message("ad", "desen", "kod") ile ekleyebilirsiniz.
+on.failed: 'Tetikleyici {name} hata verdi: {error}'
+on.item: '{index}. {name} - {kind} ({state})'
+on.list: |-
+  Tetikleyiciler:
+  {items}
+on.name_invalid: 'Geçersiz tetikleyici adı: {name}'
+on.name_needed: 'Tetikleyici adı belirtin: on.message("ad", "desen", "kod")'
+on.not_found: 'Tetikleyici bulunamadı: {name}'
+on.pattern_invalid: 'Geçersiz düzenli ifade: {reason}'
+on.pattern_needed: Bir desen (düzenli ifade) belirtin.
+on.paused: 'Tetikleyici duraklatıldı: {name}'
+on.removed: 'Tetikleyici silindi: {name}'
+on.replaced: 'Tetikleyici güncellendi: {name}'
+on.resumed: 'Tetikleyici devam ettirildi: {name}'
+on.show: |-
+  Tetikleyici: {name}
+  Tür: {kind}
+  Durum: {state}
+  Sohbet: {chat}
+  Çalışma sayısı: {runs}
+  Son çalışma: {last}
+  Son hata: {error}
+
+  {code}
+out.cleared: Sonuç geçmişi temizlendi.
+out.empty: Henüz sonuç yok.
+out.list: |-
+  Son sonuçlar:
+  {items}
+pip.failed: |-
+  pip başarısız oldu:
+  {details}
+pip.installed: 'Kuruldu: {names}'
+pip.invalid: 'Geçersiz paket adı: {name}'
+pip.list: |-
+  {count} paket:
+  {items}
+pip.none: Eşleşen paket yok.
+pip.removed: 'Kaldırıldı: {names}'
+pip.start_failed: 'pip başlatılamadı: {reason}'
+pip.timeout: pip {seconds} saniye içinde tamamlanamadı
+pip.usage: 'Kullanım: pip("paket") veya pip("paket>=1.0", upgrade=True)'
+pip.venv_note: Paketler {path} sanal ortamına kuruldu. Kurpy bu ortamı kullanmaz; py() ve sh() kullanır.
+profile.syntax: 'Sözdizimi hatası: {reason}'
+qr.missing: 'QR için qrcode paketi gerekli: pip("qrcode[pil]")'
+rich.image_failed: Görsel gönderilemedi.
+rich.image_sent: Görsel gönderildi.
+rich.matplotlib_missing: 'matplotlib gerekli: pip("matplotlib")'
+rich.no_figure: Çizilecek şekil yok. plot(x, y) yazın.
+rich.table_csv: Tablo {rows} satır, {columns} sütun. Tamamı table.csv olarak gönderildi.
+secrets.empty: Kayıtlı gizli değer yok.
+secrets.list: |-
+  Gizli değerler:
+  {items}
+secrets.name_invalid: 'Geçersiz ad: {name}. Ad bir Python tanımlayıcısı olmalı.'
+secrets.not_found: 'Gizli değer bulunamadı: {name}'
+secrets.removed: 'Gizli değer silindi: {name}'
+secrets.saved: 'Gizli değer kaydedildi: {name}'
+secrets.delete_failed: "{name} kaydedildi ancak değeri içeren mesaj silinemedi. Mesajı elle silin."
+secrets.usage: 'Kullanım: secrets.set("AD", "değer"). Değeri içeren mesaj otomatik silinir.'
+settings.edit_cancelled: Düzenleme iptal edildi.
+settings.edit_pick: |-
+  Düzenlemek istediğiniz ayarın numarasını yazın (çıkmak için q):
+  {items}
+settings.edit_prompt: |-
+  {name} = {value} (varsayılan: {default})
+  Yeni değeri yazın ({kind}). Varsayılana dönmek için -, çıkmak için q yazın.
+settings.expect_provider: anthropic veya openai olmalı
+settings.expect_url: http:// veya https:// ile başlayan bir adres olmalı ya da boş bırakılmalı
+settings.expect_text: metin olmalı
+settings.kind_bool: true veya false
+settings.kind_choice: izin verilen değerlerden biri
+settings.kind_list: virgülle ayrılmış liste
+settings.kind_number: sayı
+settings.kind_text: metin
+short.failed: Kısaltma başarısız (HTTP {status})
+short.invalid: 'Geçersiz adres: {url}'
+snippets.export_failed: Dosya gönderilemedi.
+snippets.exported: 'Gönderildi: {name}'
+snippets.load_invalid: Dosya okunamadı veya geçerli değil.
+snippets.load_none: İçe aktarılacak geçerli parça bulunamadı.
+snippets.load_reply: Bir .py veya .zip dosyası içeren mesajı yanıtlayın.
+snippets.load_skipped: 'Atlananlar: {names}'
+snippets.load_too_large: Dosya çok büyük.
+snippets.load_type: Yalnızca .py ve .zip dosyaları desteklenir.
+snippets.loaded: '{count} parça içe aktarıldı: {names}'
+timeit.result: '{number} tekrar, {repeat} turun en iyisi: {time} / tekrar'
+timeit.syntax: 'Sözdizimi hatası: {reason}'
+tr.failed: Çeviri başarısız (HTTP {status})
+trace.empty: Kayıtlı hata yok.
+trace.sent: Tam hata izi traceback.txt olarak gönderildi.
+vars.cleared: '{count} değişken silindi.'
+vars.empty: Kullanıcı değişkeni yok.
+vars.item: '{name}: {type} ({size}) {preview}'
+vars.list: |-
+  Değişkenler:
+  {items}
+vars.load_failed: 'Yüklenemedi: {reason}'
+vars.loaded: '{count} değişken yüklendi.'
+vars.name_needed: Silinecek değişken adı gerekli.
+vars.no_file: Kayıtlı değişken dosyası yok.
+vars.not_found: 'Değişken bulunamadı: {name}'
+vars.removed: '{count} değişken silindi.'
+vars.save_failed: 'Kaydedilemedi: {reason}'
+vars.saved: '{count} değişken kaydedildi.'
+vars.skipped: 'Atlanan değişkenler: {names}'
+venv.active: 'Sanal ortam: {path}'
+venv.create_failed: |-
+  Sanal ortam oluşturulamadı:
+  {details}
+venv.created: 'Sanal ortam oluşturuldu ve etkinleştirildi: {path}'
+venv.exists: 'Klasör boş değil: {path}'
+venv.invalid: 'Geçerli bir sanal ortam değil: {path}'
+venv.none: Etkin sanal ortam yok.
+venv.off: Sanal ortam kapatıldı.
+error.no_code_in_reply: Yanıtlanan mesajda kod bulunamadı.
+error.code_or_reply: Kodu argüman olarak yazın veya kod içeren bir mesajı yanıtlayın.
+error.config_invalid: '{path} okunamadı: {reason}. Dosyayı düzeltip Kurpy''yi yeniden başlatın.'
+error.config_position: 'satır {line}, sütun {column}: {problem}'
+error.config_not_mapping: 'dosya "anahtar: değer" biçiminde ayarlar içermeli'
+log.level_invalid: 'Bilinmeyen günlük seviyesi: {value}. INFO kullanılıyor.'
+log.flush_failed: 'Bekleyen veriler kaydedilemedi: {name}'
+setup.api_hash_empty: api_hash boş olamaz.

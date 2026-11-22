@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kurpy"
+description = "A Telegram userbot that runs the Python code you write in your messages."
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["version", "dependencies"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools.dynamic]
+version = { attr = "kurpy.system.version.__version__" }
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["kurpy*"]
+
+[tool.setuptools.package-data]
+"kurpy.i18n" = ["locales/*/*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "RUF", "ASYNC"]
+ignore = [
+    "RUF001",   # typographic quotes are matched on purpose (client_fixes)
+    "RUF012",   # mutable class attributes are used as plain records
+    "RUF022",   # __all__ is grouped by meaning, not sorted
+    "ASYNC109", # timeouts are passed on to subprocess helpers
+    "ASYNC240", # short os.path checks in async commands are fine
+    "SIM105",   # try/except/pass reads clearer than contextlib.suppress here
+    "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The version check must run before the imports that need Python 3.12, and
+# kurpy.api must be imported after `app` exists.
+"kurpy/__init__.py" = ["E402", "UP036"]
