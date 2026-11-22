@@ -8,8 +8,8 @@ import yaml
 DOCS = Path(__file__).resolve().parent
 LOC = DOCS.parent / 'kurpy' / 'i18n' / 'locales'
 UI = {
-    'en': {'docs': 'Documentation', 'search': 'Search docs and commands…', 'none': 'No results.', 'theme': 'Toggle theme', 'copy': 'Copy', 'copied': 'Copied', 'menu': 'Menu', 'cmd': 'Command', 'sec': 'Section'},
-    'tr': {'docs': 'Dokümantasyon', 'search': 'Dokümanda ve komutlarda ara…', 'none': 'Sonuç yok.', 'theme': 'Temayı değiştir', 'copy': 'Kopyala', 'copied': 'Kopyalandı', 'menu': 'Menü', 'cmd': 'Komut', 'sec': 'Bölüm'},
+    'en': {'docs': 'Documentation', 'search': 'Search', 'none': 'No results.', 'theme': 'Toggle theme', 'copy': 'Copy', 'copied': 'Copied', 'menu': 'Menu', 'cmd': 'Command', 'sec': 'Section'},
+    'tr': {'docs': 'Dokümantasyon', 'search': 'Ara', 'none': 'Sonuç yok.', 'theme': 'Temayı değiştir', 'copy': 'Kopyala', 'copied': 'Kopyalandı', 'menu': 'Menü', 'cmd': 'Komut', 'sec': 'Bölüm'},
 }
 LICENSE = {
     'en': ('License', '<p>MIT, derived from <a href="https://github.com/tm-a-t/TGPy">TGPy</a>. See <code>LICENSE</code>.</p>'),
