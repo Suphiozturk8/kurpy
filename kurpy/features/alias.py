@@ -11,6 +11,7 @@ import logging
 
 import kurpy.api
 from kurpy import app
+from kurpy.api import confirm
 from kurpy.api.code_tools import code_or_reply, run_code
 from kurpy.i18n import t
 from kurpy.storage import aliases as store
@@ -65,14 +66,23 @@ class AliasObject:
             return t('alias.name_invalid', name=repr(name))
         if _is_reserved(name):
             return t('alias.name_reserved', name=repr(name))
-        code, error = await code_or_reply(code, app.ctx.msg, 'alias.reply_or_code')
+        code, error = await code_or_reply(code, app.ctx.msg, 'common.reply_or_code')
         if error:
             return error
-        aliases = store.load()
-        aliases[name] = code
-        store.save(aliases)
-        _register(name, code)
-        return t('alias.added', name=name)
+
+        async def proceed():
+            aliases = store.load()
+            aliases[name] = code
+            store.save(aliases)
+            _register(name, code)
+            return t('alias.added', name=name)
+
+        current = store.load().get(name)
+        if current is not None and current != code:
+            pending = confirm.guard(t('confirm.replace_alias', name=repr(name)), proceed)
+            if pending:
+                return pending
+        return await proceed()
 
     def remove(self, name: str) -> str:
         name = str(name)
@@ -99,13 +109,7 @@ class AliasObject:
         aliases = store.load()
         if not aliases:
             return t('alias.empty')
-        items = []
-        for name, code in sorted(aliases.items()):
-            first = code.strip().splitlines()[0] if code.strip() else ''
-            if len(first) > 50 or '\n' in code.strip():
-                first = first[:50].rstrip() + '...'
-            items.append(f'{name}() -> {first}')
-        return t('alias.list', items='\n'.join(items))
+        return t('alias.list', items='\n'.join(f'{name}()' for name in sorted(aliases)))
 
     def __iter__(self):
         return iter(sorted(store.load()))

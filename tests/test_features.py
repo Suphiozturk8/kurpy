@@ -60,6 +60,10 @@ def test_settings_validate_values(evaluate):
         assert evaluate('settings("core.nope", 1)').result == t(
             'settings.unknown', name='core.nope'
         )
+        assert evaluate('settings("ai.modle", "x")').result == t(
+            'settings.unknown', name='ai.modle'
+        )
+        assert config.get('ai.modle') is None
         protected = evaluate('settings("core.api_hash", "x")').result
         assert protected == t('settings.protected', name='core.api_hash')
         evaluate('settings("core.eval_timeout", reset=True)')
@@ -96,7 +100,6 @@ def test_snippet_commands_cannot_leave_their_folder(evaluate):
 
 
 def _load_feature(name: str):
-    """Import a built-in feature file as a plain module (features need no injected names)."""
     path = PROJECT_ROOT / 'kurpy' / 'features' / f'{name}.py'
     spec = importlib.util.spec_from_file_location(f'feature_{name}', path)
     module = importlib.util.module_from_spec(spec)
@@ -184,3 +187,84 @@ def test_remote_install_keeps_the_confirmed_name(evaluate):
 def test_remote_install_rejects_unsafe_sources(evaluate, source):
     result = evaluate(f'await modules.install("{source}")').result
     assert result == t('modules.install_invalid', source=repr(source))
+
+
+def test_short_uses_the_plain_text_service(monkeypatch, evaluate):
+    seen = []
+
+    async def fake_request(method, url, **kwargs):
+        seen.append((method, url, kwargs.get('params')))
+        return SimpleNamespace(ok=True, status=200, text='https://clck.ru/abc123\n')
+
+    monkeypatch.setattr(kurpy.api.variables['http'], 'request', fake_request)
+    result = evaluate('await short("https://example.com/long")').result
+    assert result == 'https://clck.ru/abc123'
+    assert seen == [('GET', 'https://clck.ru/--', {'url': 'https://example.com/long'})]
+    assert evaluate('await short("nope")').result == t('short.invalid', url="'nope'")
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize(
+    'code',
+    [
+        'await fetch("https://example.com")',
+        'await tr("hello", to="de")',
+        'await short("https://example.com")',
+    ],
+)
+def test_network_failures_are_reported_in_plain_words(monkeypatch, evaluate, code):
+    import urllib.error
+
+    async def broken(method, url, **kwargs):
+        raise urllib.error.URLError('no route to host')
+
+    monkeypatch.setattr(kurpy.api.variables['http'], 'request', broken)
+    assert evaluate(code).result == t('http.network_error', reason='no route to host')
+
+
+def test_http_itself_still_raises_so_code_can_handle_it(monkeypatch, evaluate):
+    import urllib.error
+
+    async def broken(method, url, **kwargs):
+        raise urllib.error.URLError('down')
+
+    monkeypatch.setattr(kurpy.api.variables['http'], 'request', broken)
+    code = 'try:\n    await http.get("https://x.example")\nexcept OSError:\n    caught = 1\ncaught'
+    assert evaluate(code).result == 1
+
+
+class _NamedModuleHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'"""\nname: declared\n"""\ndeclared_marker = 1\n')
+
+    def log_message(self, *args):
+        pass
+
+
+def test_remote_install_uses_the_name_in_the_module_header(evaluate):
+    server = http.server.HTTPServer(('127.0.0.1', 0), _NamedModuleHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f'http://127.0.0.1:{server.server_port}/module.py'
+    try:
+        result = evaluate(f'await modules.install("{url}")').result
+        assert result == t('modules.installed', name="'declared'")
+        assert (MODULES_DIR / 'declared.py').exists()
+        assert not (MODULES_DIR / 'module.py').exists()
+    finally:
+        server.shutdown()
+        (MODULES_DIR / 'declared.py').unlink(missing_ok=True)
+        kurpy.api.variables.pop('declared_marker', None)
+
+
+def test_venv_new_refuses_an_existing_file(evaluate):
+    from kurpy.api.workspace import workspace
+
+    target = workspace.directory() / 'venv_target_file'
+    target.write_text('x')
+    try:
+        assert 'not empty' in evaluate('await venv.new("venv_target_file")').result
+    finally:
+        target.unlink()

@@ -23,7 +23,6 @@ class App:
 
 app = App()
 
-# Imported last: kurpy.api needs `app` to exist while it is being imported.
 from kurpy import api
 
 __all__ = ['App', '__version__', 'api', 'app']

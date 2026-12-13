@@ -79,7 +79,10 @@ async def cancel_initial_edit(message: Message, ensure_edit: bool = False) -> No
     if ensure_edit:
         edit.ensure.set()
     edit.cancel.set()
-    await edit.task
+    try:
+        await edit.task
+    except errors.RPCError as error:
+        logger.warning(t('log.edit_failed', reason=error))
 
 
 __all__ = ['start_initial_edit', 'cancel_initial_edit']

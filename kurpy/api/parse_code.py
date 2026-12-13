@@ -1,13 +1,10 @@
 import ast
-import logging
 import tokenize
 from dataclasses import dataclass
 
 import kurpy.api
 from kurpy.api.transformers import ast_transformers, code_transformers
 from kurpy.i18n import t
-
-logger = logging.getLogger(__name__)
 
 SIMPLE_OPERANDS = (ast.Constant, ast.Name, ast.Attribute)
 

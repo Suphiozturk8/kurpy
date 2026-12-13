@@ -11,11 +11,13 @@ from pyrogram import errors
 from pyrogram.types import Message
 
 from kurpy import app
-from kurpy.engine import message_design, output_tags, post_eval, rich_output
+from kurpy.engine import message_design, notify, output_tags, post_eval, rich_output
 from kurpy.engine.initial_edit import cancel_initial_edit, start_initial_edit
 from kurpy.engine.limits import Watchdog, eval_timeout
-from kurpy.engine.utils import format_traceback
+from kurpy.engine.privacy import hides_private_data
+from kurpy.engine.utils import format_traceback, join_parts
 from kurpy.api.config import config
+from kurpy.api.flood import with_flood_wait
 from kurpy.api.kurpy_eval import constants, kurpy_eval
 from kurpy.api.messages import respond
 from kurpy.i18n import t
@@ -42,16 +44,17 @@ def mask_phone_number(text: str) -> str:
         return text
     digits = str(phone).lstrip('+')
     masked = _masked_numbers.setdefault(digits, '888' + ''.join(random.choices(string.digits, k=8)))
-    return text.replace('+' + digits, '+' + masked).replace(digits, masked)
+    return text.replace(digits, masked)
+
+
+def mask_output(message: Message, text: str | None) -> str | None:
+    if text and hides_private_data(message):
+        return redact(mask_phone_number(text))
+    return text
 
 
 async def send_output_file(message: Message, text: str) -> bool:
     return await rich_output.send_file(message, text.encode('utf-8'), OUTPUT_FILE_NAME)
-
-
-def join_parts(result: str | None, output: str, exc: str) -> str:
-    parts = [part for part in (result, output, exc) if part and part.strip()]
-    return '\n'.join(part.rstrip() for part in parts)
 
 
 async def deliver_tagged(
@@ -64,7 +67,9 @@ async def deliver_tagged(
     try:
         for chunk in output_tags.chunks(full_text):
             if tag == 'saved':
-                await app.client.send_message('me', chunk)
+                await with_flood_wait(
+                    lambda chunk=chunk: app.client.send_message(notify.SAVED_MESSAGES, chunk)
+                )
             else:
                 await respond(message, chunk)
     except errors.RPCError:
@@ -81,12 +86,10 @@ async def fit_output(
     if len(full_text) <= OUTPUT_FILE_THRESHOLD:
         return result, output, exc
 
-    preview = full_text[:OUTPUT_PREVIEW_LENGTH].rstrip() + '…'
     if await send_output_file(message, full_text):
-        note = t('note.output_sent_as_file', name=OUTPUT_FILE_NAME)
-    else:
-        note = t('note.output_truncated')
-    return None, f'{preview}\n\n{note}', ''
+        return None, t('note.output_sent_as_file', name=OUTPUT_FILE_NAME), ''
+    preview = full_text[:OUTPUT_PREVIEW_LENGTH].rstrip() + '…'
+    return None, f'{preview}\n\n{t("note.output_truncated")}', ''
 
 
 async def _deliver(
@@ -150,8 +153,11 @@ async def eval_message(code: str, message: Message) -> Message | None:
     else:
         if eval_ctx.run(lambda: app.ctx.is_manual_output):
             return None
-        rendered = await rich_output.render(eval_result.result, message)
-        result = rendered.text
+        if eval_result.result is None:
+            result = ''
+        else:
+            rendered = await rich_output.render(eval_result.result, message)
+            result = rendered.text
         output = eval_result.output or ''
         exc = ''
         constants['exc'] = None
@@ -162,9 +168,7 @@ async def eval_message(code: str, message: Message) -> Message | None:
         await cancel_initial_edit(message)
         running_messages.pop(msg_key, None)
 
-    result = redact(mask_phone_number(result)) if result else result
-    output = redact(mask_phone_number(output))
-    exc = redact(mask_phone_number(exc))
+    result, output, exc = (mask_output(message, part) for part in (result, output, exc))
 
     post_eval.run()
 

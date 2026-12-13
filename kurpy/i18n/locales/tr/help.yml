@@ -66,14 +66,29 @@ categories:
     examples:
     - ping()
   - name: help
-    usage: help(konu)
-    description: Bu yardımı gösterir.
+    usage: help(konu, delete)
+    description: Bu yardımı gösterir. Konu tam bir ad değilse yardımda arama yapılır. Yardım mesajları bir süre sonra kendini siler (bkz. help.timer).
     parameters:
     - name: konu
-      description: Kategori veya komut adı
+      description: Kategori, komut adı veya aranacak bir sözcük
+    - name: delete
+      description: 'Mesajın silineceği süre (saniye ya da "30s" gibi bir süre); False silmez, True varsayılan süreyi kullanır'
     examples:
     - help("modules")
-    - help("ping")
+    - help("purge")
+    - help("every", delete=120)
+  - name: help.timer
+    usage: help.timer(değer)
+    description: Yardım mesajlarının otomatik silinmesini gösterir veya değiştirir. Bir sayı ya da süre bekleme süresini belirler; "on" ve "off" açıp kapatır.
+    parameters:
+    - name: değer
+      description: 'Saniye ya da "30s", "2m", "1h" gibi bir süre (5 saniye - 1 gün) veya "on" / "off". Değer verilmezse mevcut durumu gösterir'
+    - name: reset
+      description: reset=True varsayılan durumu ve süreyi geri getirir
+    examples:
+    - help.timer()
+    - help.timer(30)
+    - help.timer("off")
   - name: run
     usage: run()
     description: Yanıtladığınız mesajdaki kodu çalıştırır.
@@ -92,6 +107,11 @@ categories:
     description: Son sürümü indirir ve yeniden başlatır. Yalnızca git ile kurulumda çalışır.
     examples:
     - update()
+  - name: update.check
+    usage: update.check()
+    description: GitHub'da daha yeni bir Kurpy sürümü olup olmadığına bakar. Yalnızca bildirir, hiçbir şey kurmaz.
+    examples:
+    - update.check()
 - key: tools
   title: Araçlar
   summary: Sistem, sohbet ve dosya işlemleri
@@ -112,6 +132,11 @@ categories:
     description: Sistem, Python, bellek, disk ve çalışma süresi bilgisini gösterir.
     examples:
     - sysinfo()
+  - name: status
+    usage: status()
+    description: 'Kurpy''nin durumunu gösterir: sürüm, bağlantı, bellek, görevler, tetikleyiciler, meşgul modu, silinmeyi bekleyenler ve son hata.'
+    examples:
+    - status()
   - name: info
     usage: info(hedef)
     description: Sohbetin, mesajın ve gönderenin kimliklerini gösterir. Bir mesaja yanıt verirseniz o mesajı inceler. Hedef verilirse o kullanıcıyı veya sohbeti gösterir.
@@ -188,6 +213,14 @@ categories:
     - history()
     - history.run(2)
     - history.clear()
+  - name: history.search
+    usage: history.search(sorgu)
+    description: Bir sözcüğü içeren geçmiş kayıtlarını listeler. Birini history.run(numara) ile çalıştırın.
+    parameters:
+    - name: sorgu
+      description: Kodda aranacak sözcük
+    examples:
+    - history.search("sleep")
   - name: snippets
     usage: snippets()
     description: Kayıtlı kod parçalarını listeler. Parçalar yalnızca siz çağırınca çalışır.
@@ -195,7 +228,7 @@ categories:
     - snippets()
   - name: snippets.save
     usage: snippets.save(ad, kod)
-    description: Kodu parça olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır.
+    description: 'Kodu parça olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
     examples:
     - snippets.save("selam")
   - name: snippets.run
@@ -220,12 +253,12 @@ categories:
     - snippets.export("selam")
   - name: snippets.load
     usage: snippets.load()
-    description: Yanıtladığınız .py veya .zip dosyasından parça içe aktarır.
+    description: Yanıtladığınız .py veya .zip dosyasından parça içe aktarır. Aynı adlı parça zaten varsa yes() veya no() ile onay ister.
     examples:
     - snippets.load()
   - name: settings
     usage: settings(anahtar, değer)
-    description: Ayarları gösterir veya değiştirir. API bilgileri değiştirilemez.
+    description: Argümansız çağrıda tüm ayarları gruplar ve açıklamalarla listeler; boş değerler "boş" yazılır, değiştirilmiş olanların varsayılanı da görünür. Ayar da değiştirir. API bilgileri değiştirilemez. ai.provider veya core.help_auto_delete değişince bağlı ayar da sorulur.
     parameters:
     - name: anahtar
       description: Ayar adı, örneğin core.eval_timeout
@@ -239,7 +272,7 @@ categories:
     - settings("core.eval_timeout", reset=True)
   - name: settings.edit
     usage: settings.edit()
-    description: Ayarları numaralı listeyle adım adım düzenlemenizi sağlar.
+    description: Ayarları gruplara ayrılmış numaralı listeyle düzenlemenizi sağlar. Numara ya da ayar adı yazılır; sonuç bloğunda çalışır, düzenleme sürerken blok "Çalışıyor" kalır, yanıtlarınız silinir, bitince "Sonuç" ve süreyle tamamlanır. Değişiklikten sonra liste döner, q çıkar; 120 saniye yanıt gelmezse kapanır. Birbirine bağlı ayarlar art arda sorulur.
     examples:
     - settings.edit()
   - name: log
@@ -250,14 +283,14 @@ categories:
     - log(50)
   - name: alias
     usage: alias()
-    description: 'Takma adları listeler. Takma ad, kendi işlevinizdir: ad() yazınca kodu çalışır.'
+    description: 'Takma adların adlarını listeler (kodu alias.show(ad) gösterir). Takma ad, kendi işlevinizdir: ad() yazınca kodu çalışır.'
     examples:
     - alias()
     - alias.add("st", "sh('git status')")
     - st()
   - name: alias.add
     usage: alias.add(ad, kod)
-    description: Takma ad ekler veya günceller. Kod yoksa yanıtlanan mesaj kullanılır. Argümanlar kodda args listesinde gelir.
+    description: 'Takma ad ekler veya günceller. Kod yoksa yanıtlanan mesaj kullanılır. Argümanlar kodda args listesinde gelir. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
     examples:
     - alias.add("selam", "print(args[0])")
     - selam("dünya")
@@ -273,12 +306,12 @@ categories:
     - alias.show("st")
   - name: every
     usage: every()
-    description: Zamanlanmış görevleri listeler. Görevler Kurpy kapanıp açılınca kaldığı yerden devam eder.
+    description: Zamanlanmış görevleri listeler. Görevler Kurpy kapanıp açılınca zamanlamasını korur, ancak Kurpy kapalıyken zamanı gelen çalışma atlanır ve bunun yerine size bildirim gelir.
     examples:
     - every()
   - name: every.add
     usage: every.add(ad, aralık, kod)
-    description: Kodu aralıkla veya cron zamanlamasıyla çalıştıran görev ekler. Kod yoksa yanıtlanan mesaj kullanılır. Çıktısı gösterilmez, mesaj gönderen kod yazın. Kodda `chat` görevin eklendiği sohbetin kimliğidir (`msg` görevlerde yoktur).
+    description: 'Kodu aralıkla veya cron zamanlamasıyla çalıştıran görev ekler. Kod yoksa yanıtlanan mesaj kullanılır. Çıktısı gösterilmez, mesaj gönderen kod yazın. Kodda `chat` görevin eklendiği sohbetin kimliğidir (`msg` görevlerde yoktur). Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
     parameters:
     - name: ad
       description: Görev adı
@@ -314,11 +347,54 @@ categories:
     description: Görevi hemen bir kez çalıştırıp çıktısını gösterir. Zamanlamayı değiştirmez.
     examples:
     - every.run("selam")
+  - name: at
+    usage: at(zaman, kod)
+    description: Kodu belirli bir zamanda bir kez çalıştırır ve unutur. Argümansız yazılırsa bekleyen tek seferlik görevleri listeler. every gibi tekrarlanmaz. Kurpy kapalıyken zamanı geçen görev iptal edilir ve size bildirim gelir.
+    parameters:
+    - name: zaman
+      description: '"10m" veya "2h" gibi bir bekleme, "09:30" gibi bir saat (bir sonraki seferi), "yarın 09:00" ya da "2026-12-31 18:00" gibi bir tarih'
+    - name: kod
+      description: Çalıştırılacak kod; boş bırakırsanız yanıtladığınız mesaj kullanılır
+    examples:
+    - at("10m", "await client.send_message('me', 'reminder')")
+    - at("yarın 09:00")
+    - at()
+  - name: at.cancel
+    usage: at.cancel(ad)
+    description: Bekleyen bir tek seferlik görevi iptal eder.
+    parameters:
+    - name: ad
+      description: at() çıktısındaki ad
+    examples:
+    - at.cancel("at-1a2b3c")
+  - name: away.on
+    usage: away.on(metin, süre, bekleme)
+    description: 'Meşgul modunu açar: özel mesajlara, her kişiye ve bekleme süresine bir kez olmak üzere metninizle yanıt verilir. Gruplara, botlara ve kendinize yanıt vermez.'
+    parameters:
+    - name: metin
+      description: Gönderilecek yanıt
+    - name: süre
+      description: Meşgul modunun ne kadar açık kalacağı, örneğin "2h"; boş bırakırsanız away.off() yazana kadar açık kalır
+    - name: bekleme
+      description: 'Aynı kişiye yanıtın yeniden gönderilmesinden önceki süre (varsayılan: 1h)'
+    examples:
+    - away.on("Şu an yokum, sonra döneceğim", "2h")
+  - name: away.off
+    usage: away.off()
+    description: Meşgul modunu kapatır. away() durumunu gösterir.
+    examples:
+    - away.off()
+    - away()
   - name: backup
     usage: backup()
-    description: Ayarları, modülleri ve parçaları zip yapıp Kayıtlı Mesajlar sohbetine gönderir. Oturum dosyası dahil değildir.
+    description: Ayarları, modülleri ve parçaları zip yapıp Kayıtlı Mesajlar sohbetine, log sohbeti ayarlıysa oraya gönderir. Oturum dosyası dahil değildir.
     examples:
     - backup()
+  - name: restore
+    usage: restore()
+    description: Yanıtladığınız yedek .zip dosyasındaki ayarları, modülleri ve kod parçalarını yes() ile onayladıktan sonra geri yükler. API bilgileriniz, oturumunuz ve gizli değerleriniz korunur. Ardından Kurpy'yi yeniden başlatın.
+    examples:
+    - restore()
 - key: modules
   title: Modüller
   summary: Kalıcı ve her açılışta çalışan kodlar
@@ -330,7 +406,7 @@ categories:
     - modules()
   - name: modules.add
     usage: modules.add(ad, kod)
-    description: Kodu modül olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır.
+    description: 'Kodu modül olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
     parameters:
     - name: ad
       description: Modül adı
@@ -353,14 +429,23 @@ categories:
     - modules.share("selam")
   - name: modules.install
     usage: modules.install(kaynak)
-    description: GitHub deposundan (kullanici/depo) veya .py adresinden modül kurar. Kod önizlemesi gösterilir; yes() ile onaylayın.
+    description: GitHub deposundan (kullanici/depo, etiket veya dal sabitlemek için kullanici/depo@etiket) veya .py adresinden modül kurar. Modül, başlığındaki name ile adlandırılır. Kod önizlemesi gösterilir; yes() ile onaylayın.
     examples:
     - modules.install("kullanici/depo")
+    - modules.install("kullanici/depo@v1.0")
   - name: modules.update
     usage: modules.update()
     description: Uzaktan kurulmuş modülleri günceller. Değişiklik varsa yes() ile onaylayın.
     examples:
     - modules.update()
+  - name: modules.search
+    usage: modules.search(sorgu)
+    description: GitHub'da Kurpy modüllerini arar (kurpy-module konusuna sahip depolar). Birini modules.install() ile kurabilirsiniz.
+    parameters:
+    - name: sorgu
+      description: Aranacak sözcükler; boşsa en çok yıldızlı modülleri listeler
+    examples:
+    - modules.search("hava")
 - key: output
   title: Çıktı ve değişkenler
   summary: Görsel, tablo, değişken ve sonuç geçmişi
@@ -380,10 +465,14 @@ categories:
     examples:
     - plot([1, 2, 3], [4, 1, 9], title="Deneme")
   - name: trace
-    usage: trace()
-    description: Son hatanın tam izini traceback.txt olarak gönderir.
+    usage: trace(file)
+    description: 'Son hatanın tam izini gösterir. Kısa ise doğrudan metin olarak, uzun ise traceback.txt dosyası olarak gönderilir.'
+    parameters:
+    - name: file
+      description: 'True her zaman traceback.txt gönderir, False her zaman metin gösterir; boş bırakırsanız uzunluğa göre seçilir'
     examples:
     - trace()
+    - trace(file=True)
   - name: vars
     usage: vars()
     description: Kendi değişkenlerinizi tür, boyut ve önizlemeyle listeler. Argüman verirseniz Python vars gibi çalışır.
@@ -583,27 +672,41 @@ categories:
     - qr("https://example.com")
   - name: ask
     usage: ask(soru)
-    description: Yapay zekaya sorar. Bir mesajı yanıtlarsanız o mesaj bağlam olur. Anahtar secrets içinde ANTHROPIC_API_KEY veya OPENAI_API_KEY adıyla durmalı.
+    description: Yapay zekaya sorar. Bir mesajı yanıtlarsanız o mesaj bağlam olur. Anahtar secrets içinde ANTHROPIC_API_KEY, OPENAI_API_KEY veya GEMINI_API_KEY adıyla durmalı (ollama için gerekmez). ai.memory ile yapay zeka sohbetteki önceki soruları hatırlar, ai.stream ile yanıt yazılırken görünür.
     examples:
     - ask("Bu kod ne yapar?")
+  - name: ask.reset
+    usage: ask.reset()
+    description: Yapay zekanın bu sohbetten hatırladıklarını temizler (bkz. ai.memory).
+    examples:
+    - ask.reset()
+  - name: ask.models
+    usage: ask.models()
+    description: Yapay zeka sağlayıcınızın anahtarınız için sunduğu modelleri listeler, ai.model için seçim yapabilirsiniz.
+    examples:
+    - ask.models()
   - name: fix
-    usage: fix()
-    description: Son hatayı ve kodu yapay zekaya gösterip nedenini ve düzeltmeyi ister.
+    usage: fix(apply)
+    description: Son hatayı ve kodu yapay zekaya gösterip nedenini ve düzeltmeyi ister. apply=True ile yanıttaki kod bloğu, yes() ile onayladıktan sonra çalıştırılır.
+    parameters:
+    - name: apply
+      description: True düzeltilmiş kodu onaydan sonra çalıştırır
     examples:
     - fix()
+    - fix(apply=True)
 - key: safety
   title: Güvenlik
   summary: Gizli değerler ve onay adımı
   entries:
   - name: secrets
     usage: secrets()
-    description: Kayıtlı gizli değerlerin adlarını listeler. Değer kodda secrets.ANAHTAR olarak okunur ve çıktıda maskelenir.
+    description: Kayıtlı gizli değerlerin adlarını listeler. Değer kodda secrets.ANAHTAR olarak okunur. Çıktıda ve mesajda görünen kodda maskelenir (Kayıtlı Mesajlar hariç).
     examples:
     - secrets()
     - secrets.OPENAI_API_KEY
   - name: secrets.set
     usage: secrets.set(ad, değer)
-    description: Gizli değeri kaydeder ve değeri içeren mesajı siler.
+    description: Gizli değeri kaydeder ve değeri içeren mesajı siler. Aynı ad farklı bir değerle zaten varsa önce yes() ister.
     examples:
     - secrets.set("OPENAI_API_KEY", "sk-...")
   - name: secrets.get
@@ -637,24 +740,63 @@ categories:
     - on()
   - name: on.message
     usage: on.message(ad, desen, kod)
-    description: Metni düzenli ifadeye uyan gelen mesajda kodu çalıştırır. Kodda match eşleşmedir.
+    description: 'Metni düzenli ifadeye uyan gelen mesajda kodu çalıştırır. Kodda match eşleşmedir. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
     parameters:
     - name: chat
       description: Yalnızca bu sohbet (kimlik veya kullanıcı adı)
     - name: cooldown
       description: İki çalışma arası en az saniye (varsayılan 1)
+    - name: user
+      description: Yalnızca bu kullanıcıdan gelen mesajlar (id veya kullanıcı adı)
+    - name: media
+      description: 'Yalnızca bu medyayı içeren mesajlar: photo, video, document, audio, voice, sticker, animation veya video_note'
     examples:
     - on.message("selam", "^merhaba", "await msg.reply('selam')")
   - name: on.mention
     usage: on.mention(ad, kod)
-    description: Sizden bahseden gelen mesajda kodu çalıştırır.
+    description: 'Sizden @kullanıcıadınızla bahseden gelen mesajda kodu çalıştırır. Mesajınıza yanıt sayılmaz, onu on.reply yakalar. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
+    parameters:
+    - name: user
+      description: Yalnızca bu kullanıcıdan gelen mesajlar (id veya kullanıcı adı)
+    - name: media
+      description: 'Yalnızca bu medyayı içeren mesajlar: photo, video, document, audio, voice, sticker, animation veya video_note'
     examples:
     - on.mention("bahis", "print(msg.text)")
   - name: on.reply
     usage: on.reply(ad, kod)
-    description: Mesajınıza yanıt gelince kodu çalıştırır.
+    description: 'Mesajınıza yanıt gelince kodu çalıştırır. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
+    parameters:
+    - name: user
+      description: Yalnızca bu kullanıcıdan gelen mesajlar (id veya kullanıcı adı)
+    - name: media
+      description: 'Yalnızca bu medyayı içeren mesajlar: photo, video, document, audio, voice, sticker, animation veya video_note'
     examples:
     - on.reply("yanit", "print(msg.text)")
+  - name: on.edited
+    usage: on.edited(name, code)
+    description: 'Başka biri bir mesajı düzenlediğinde kodu çalıştırır. pattern verilirse yalnızca yeni metin onunla eşleşince çalışır. Kod msg kullanabilir. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
+    parameters:
+    - name: pattern
+      description: 'Yeni metnin eşleşmesi gereken düzenli ifade (isteğe bağlı)'
+    - name: user
+      description: 'Yalnızca bu kullanıcıdan gelen mesajlar (id veya kullanıcı adı)'
+    - name: media
+      description: 'Yalnızca bu medyayı içeren mesajlar: photo, video, document, audio, voice, sticker, animation veya video_note'
+    examples:
+    - 'on.edited("edit", "print(msg.text)")'
+  - name: on.deleted
+    usage: on.deleted(name, code)
+    description: 'Bir mesaj silindiğinde kodu çalıştırır. Telegram sohbeti yalnızca süpergruplar ve kanallar için bildirir, ve yalnızca mesaj kimliğini verir: kod metni değil, deleted_id ve chat değişkenlerini alır. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
+    examples:
+    - 'on.deleted("gone", "print(deleted_id)")'
+  - name: on.joined
+    usage: on.joined(name, code)
+    description: 'Biri bir sohbete katıldığında kodu çalıştırır. Katılma mesajının göründüğü sohbetlerde (küçük gruplar gibi) ya da Telegram''ın üye değişikliklerini gönderdiği sohbetlerde (genellikle yönetici olduğunuz yerler) çalışır. Kod user ve update değişkenlerini alır. Aynı ad farklı içerikle zaten varsa yes() veya no() ile onay ister.'
+    parameters:
+    - name: user
+      description: 'Yalnızca bu kullanıcı (id veya kullanıcı adı)'
+    examples:
+    - 'on.joined("welcome", "print(user.first_name)")'
   - name: on.remove
     usage: on.remove(ad)
     description: Tetikleyiciyi siler.

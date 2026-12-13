@@ -2,6 +2,7 @@ language.name: Türkçe
 title.result: Sonuç
 title.running: Çalışıyor
 title.error: Hata
+title.done: Tamamlandı
 label.duration: 'Süre: {value}'
 duration.seconds: '{value} sn'
 duration.minutes: '{minutes} dk {seconds} sn'
@@ -86,6 +87,9 @@ update.failed: |-
   {details}
 update.up_to_date: Zaten güncel
 update.done: 'Güncelleme tamamlandı. Geçerli sürüm: {version}'
+update.check_new: 'Yeni bir sürüm var: {latest} (çalışan sürüm {current}).'
+update.check_current: 'Kurpy güncel ({current}).'
+update.check_failed: 'Güncelleme kontrol edilemedi: {reason}'
 run.reply_needed: Çalıştırılacak kod için bir mesaja yanıt verin
 modules.reply_or_code: Bir mesaja yanıt verin veya kodu argüman olarak girin
 modules.name_unknown: Modül adı belirlenemedi. Adı belirtmek için modules.add('ad') kullanın
@@ -134,7 +138,7 @@ sysinfo.text: |-
   Bellek: {memory}
   Disk: {disk}
   Çalışma süresi: {uptime}
-info.none: yok
+common.none: yok
 info.message: 'Mesaj: {id}'
 info.chat: |-
   Sohbet: {title} ({id})
@@ -153,7 +157,7 @@ files.missing: 'Dosya bulunamadı: {path}'
 files.not_file: 'Bu bir dosya değil: {path}'
 files.reply_needed: İndirilecek medya için bir mesaja yanıt verin
 files.no_media: Yanıtlanan mesajda indirilecek medya yok
-files.download_failed: Dosya indirilemedi
+common.download_failed: Dosya indirilemedi
 files.uploading: Yükleniyor
 files.downloading: İndiriliyor
 files.downloaded: 'İndirildi: {path}'
@@ -171,7 +175,7 @@ history.invalid: 'Geçersiz sıra: {value}'
 history.cleared: Kod geçmişi temizlendi
 snippets.name_needed: 'Parça adı belirtin: snippets.save("ad")'
 snippets.name_invalid: 'Geçersiz parça adı: {name}. Yalnızca harf, rakam, alt çizgi ve tire kullanılabilir'
-snippets.reply_or_code: Bir mesaja yanıt verin veya kodu ikinci argüman olarak girin
+common.reply_or_code: Bir mesaja yanıt verin veya kodu ikinci argüman olarak girin
 snippets.saved: '{name} parçası kaydedildi'
 snippets.not_found: '{name} adlı parça bulunamadı'
 snippets.removed: '{name} parçası silindi'
@@ -188,15 +192,16 @@ logs.empty: Günlük boş
 logs.read_failed: 'Günlük okunamadı: {reason}'
 backup.failed: 'Yedek oluşturulamadı: {reason}'
 backup.done: |-
-  Yedek Kayıtlı Mesajlar sohbetine gönderildi: {name}
+  Yedek {target} gönderildi: {name}
   İçinde config.yml (API bilgileriniz dahil), modüller, parçalar ve geçmiş var. Oturum dosyası yedeğe dahil değildir, geri yüklerseniz yeniden giriş yapmanız gerekir.
 settings.list: |-
   Ayarlar:
+
   {items}
 
   Değiştirmek için settings("anahtar", değer), sıfırlamak için settings("anahtar", reset=True) yazın.
   API bilgileri ve proxy sohbetten değiştirilemez.
-settings.item: '{name} = {value}  (varsayılan: {default})'
+settings.was: 'varsayılan: {default}'
 settings.hidden: gizli
 settings.unknown: 'Bilinmeyen ayar: {name}'
 settings.protected: '{name} sohbetten gösterilemez veya değiştirilemez. config.yml dosyasını elle düzenleyin'
@@ -206,8 +211,7 @@ settings.reset: '{name} varsayılana döndü'
 settings.restart_needed: ' (Kurpy yeniden başlatılınca etkili olur)'
 settings.expect_number: 0 veya daha büyük bir sayı olmalı
 settings.expect_bool: True veya False olmalı
-settings.expect_language: 'şunlardan biri olmalı: {choices}'
-settings.expect_level: DEBUG, INFO, WARNING, ERROR veya CRITICAL olmalı
+settings.expect_choice: 'şunlardan biri olmalı: {choices}'
 settings.expect_list: metin listesi olmalı
 log.json_broken: '{path} okunamadı, bozuk dosya {backup} olarak saklandı'
 log.job_invalid: 'Geçersiz görev kaydı atlandı: {item}'
@@ -215,14 +219,12 @@ log.jobs_save_failed: Görevler kaydedilemedi
 log.job_failed: '{name} görevi hata verdi'
 log.job_notify_failed: '{name} görevinin hata bildirimi gönderilemedi'
 log.alias_conflict: 'Takma ad {name} yüklenemedi: aynı adlı başka bir tanım var'
-unit.seconds: '{value} sn'
 unit.minutes: '{value} dk'
 unit.hours: '{value} sa'
 unit.days: '{value} g'
 alias.name_needed: 'Takma ad belirtin: alias.add("ad", "kod")'
 alias.name_invalid: 'Geçersiz takma ad: {name}. Geçerli bir Python adı olmalı'
 alias.name_reserved: '{name} adı zaten kullanılıyor, başka bir ad seçin'
-alias.reply_or_code: Bir mesaja yanıt verin veya kodu ikinci argüman olarak girin
 alias.added: '{name} takma adı kaydedildi. Çağırmak için {name}() yazın; argümanlar kodda args listesinde gelir'
 alias.not_found: '{name} adlı takma ad bulunamadı'
 alias.removed: '{name} takma adı silindi'
@@ -247,12 +249,11 @@ every.paused: '{name} görevi duraklatıldı'
 every.resumed: '{name} görevi devam ettirildi'
 every.state_active: etkin
 every.state_paused: duraklatıldı
-every.none: yok
 every.now: şimdi
 every.empty: |-
   Görev yok.
   every.add("ad", "5m", "kod") ile ekleyebilirsiniz.
-every.item: '{index}. {name} - her {interval} - {state} - sonraki: {next}'
+every.item: '{index}. {name} - {interval} - {state} - sonraki: {next}'
 every.list: |-
   Görevleriniz:
   {items}
@@ -328,7 +329,10 @@ confirm.required: |-
   Onay gerekiyor: {action}
   Devam etmek için {seconds} saniye içinde yes(), vazgeçmek için no() yazın.
 confirm.sh: 'Komutu çalıştır: {command}'
-confirm.update: 'Uzak modüller güncellenecek: {names}'
+confirm.update: |-
+  Uzak modüller güncellenecek: {names}
+
+  {diff}
 doc.defined_in: 'Tanım: {file}:{line}'
 doc.no_doc: Açıklama yok.
 error.at_line: 'Satır {line}: {text}'
@@ -340,6 +344,7 @@ fmt.unavailable: Biçimlendirici yok. pip("ruff") ile kurun.
 hint.module_missing: 'İpucu: kurmak için pip("{name}") yazın.'
 http.scheme: 'Yalnızca http ve https adresleri desteklenir: {url}'
 http.too_large: Yanıt {mb} MB sınırını aşıyor
+http.network_error: 'Bağlantı kurulamadı: {reason}'
 inspect.empty: Genel öznitelik yok.
 inspect.fields: 'Alanlar ({count}):'
 inspect.header: 'Tür: {type}'
@@ -359,7 +364,7 @@ log.vars_load_failed: Değişkenler yüklenemedi
 log.vars_save_failed: Değişkenler kaydedilemedi
 modules.install_download_failed: 'Modül indirilemedi: {source}'
 modules.install_invalid: 'Geçersiz kaynak: {source}. Kullanım: modules.install("kullanıcı/depo") veya bir .py adresi.'
-modules.install_usage: 'Kullanım: modules.install("kullanıcı/depo") veya modules.install("https://.../modul.py")'
+modules.install_usage: 'Kullanım: modules.install("kullanıcı/depo"), modules.install("kullanıcı/depo@etiket") veya modules.install("https://.../modul.py")'
 modules.installed: 'Modül kuruldu ve çalıştırıldı: {name}'
 modules.update_none: Güncellenecek modül yok.
 modules.updated: 'Modüller güncellendi: {names}'
@@ -390,6 +395,8 @@ on.show: |-
   Tür: {kind}
   Durum: {state}
   Sohbet: {chat}
+  Kullanıcı: {user}
+  Medya: {media}
   Çalışma sayısı: {runs}
   Son çalışma: {last}
   Son hata: {error}
@@ -414,7 +421,7 @@ pip.start_failed: 'pip başlatılamadı: {reason}'
 pip.timeout: pip {seconds} saniye içinde tamamlanamadı
 pip.usage: 'Kullanım: pip("paket") veya pip("paket>=1.0", upgrade=True)'
 pip.venv_note: Paketler {path} sanal ortamına kuruldu. Kurpy bu ortamı kullanmaz; py() ve sh() kullanır.
-profile.syntax: 'Sözdizimi hatası: {reason}'
+common.syntax: 'Sözdizimi hatası: {reason}'
 qr.missing: 'QR için qrcode paketi gerekli: pip("qrcode[pil]")'
 rich.image_failed: Görsel gönderilemedi.
 rich.image_sent: Görsel gönderildi.
@@ -433,16 +440,16 @@ secrets.delete_failed: "{name} kaydedildi ancak değeri içeren mesaj silinemedi
 secrets.usage: 'Kullanım: secrets.set("AD", "değer"). Değeri içeren mesaj otomatik silinir.'
 settings.edit_cancelled: Düzenleme iptal edildi.
 settings.edit_pick: |-
-  Düzenlemek istediğiniz ayarın numarasını yazın (çıkmak için q):
+  Düzenlemek istediğiniz ayarın numarasını ya da adını yazın (çıkmak için q):
+
   {items}
 settings.edit_prompt: |-
-  {name} = {value} (varsayılan: {default})
-  Yeni değeri yazın ({kind}). Varsayılana dönmek için -, çıkmak için q yazın.
-settings.expect_provider: anthropic veya openai olmalı
+  {name} - {description}
+  Şimdi: {value} (varsayılan: {default})
+  Yeni değer ({hint}). Varsayılana dönmek için -, listeye dönmek için b, çıkmak için q yazın.
 settings.expect_url: http:// veya https:// ile başlayan bir adres olmalı ya da boş bırakılmalı
 settings.expect_text: metin olmalı
 settings.kind_bool: true veya false
-settings.kind_choice: izin verilen değerlerden biri
 settings.kind_list: virgülle ayrılmış liste
 settings.kind_number: sayı
 settings.kind_text: metin
@@ -450,19 +457,18 @@ short.failed: Kısaltma başarısız (HTTP {status})
 short.invalid: 'Geçersiz adres: {url}'
 snippets.export_failed: Dosya gönderilemedi.
 snippets.exported: 'Gönderildi: {name}'
-snippets.load_invalid: Dosya okunamadı veya geçerli değil.
+common.file_invalid: Dosya okunamadı veya geçerli değil.
 snippets.load_none: İçe aktarılacak geçerli parça bulunamadı.
 snippets.load_reply: Bir .py veya .zip dosyası içeren mesajı yanıtlayın.
-snippets.load_skipped: 'Atlananlar: {names}'
-snippets.load_too_large: Dosya çok büyük.
+common.skipped: 'Atlananlar: {names}'
+common.file_too_large: Dosya çok büyük.
 snippets.load_type: Yalnızca .py ve .zip dosyaları desteklenir.
 snippets.loaded: '{count} parça içe aktarıldı: {names}'
 timeit.result: '{number} tekrar, {repeat} turun en iyisi: {time} / tekrar'
-timeit.syntax: 'Sözdizimi hatası: {reason}'
 tr.failed: Çeviri başarısız (HTTP {status})
 trace.empty: Kayıtlı hata yok.
 trace.sent: Tam hata izi traceback.txt olarak gönderildi.
-vars.cleared: '{count} değişken silindi.'
+vars.removed: '{count} değişken silindi.'
 vars.empty: Kullanıcı değişkeni yok.
 vars.item: '{name}: {type} ({size}) {preview}'
 vars.list: |-
@@ -473,7 +479,6 @@ vars.loaded: '{count} değişken yüklendi.'
 vars.name_needed: Silinecek değişken adı gerekli.
 vars.no_file: Kayıtlı değişken dosyası yok.
 vars.not_found: 'Değişken bulunamadı: {name}'
-vars.removed: '{count} değişken silindi.'
 vars.save_failed: 'Kaydedilemedi: {reason}'
 vars.saved: '{count} değişken kaydedildi.'
 vars.skipped: 'Atlanan değişkenler: {names}'
@@ -492,5 +497,175 @@ error.config_invalid: '{path} okunamadı: {reason}. Dosyayı düzeltip Kurpy''yi
 error.config_position: 'satır {line}, sütun {column}: {problem}'
 error.config_not_mapping: 'dosya "anahtar: değer" biçiminde ayarlar içermeli'
 log.level_invalid: 'Bilinmeyen günlük seviyesi: {value}. INFO kullanılıyor.'
+log.edit_failed: 'Mesaj düzenlenemedi: {reason}'
 log.flush_failed: 'Bekleyen veriler kaydedilemedi: {name}'
 setup.api_hash_empty: api_hash boş olamaz.
+common.on: 'açık'
+common.off: 'kapalı'
+help.delete_notice: 'Bu mesaj {delay} sonra silinecek. Değiştirmek için help.timer() komutuna bakın.'
+help.timer_status: |-
+  Yardım mesajlarının otomatik silinmesi: {state}
+  Süre: {delay} (varsayılan: {default})
+
+  Süreyi help.timer(30) ile değiştirin, help.timer("on") veya help.timer("off") ile açıp kapatın, help.timer(reset=True) ile ikisini de sıfırlayın.
+help.timer_delay_set: 'Yardım mesajları gösterildikten {delay} sonra silinecek. Otomatik silme: {state}.'
+help.timer_on: 'Yardım mesajlarının otomatik silinmesi açıldı ({delay}).'
+help.timer_off: 'Yardım mesajlarının otomatik silinmesi kapatıldı.'
+help.timer_reset: 'Otomatik silme varsayılana döndü: {state}, {delay}.'
+help.timer_invalid: 'Geçersiz değer: {value}. Saniye cinsinden bir sayı ya da "30s", "2m", "1h" gibi bir süre ({min} - {max}) veya "on" / "off" yazın.'
+help.search_title: 'Sonuçlar: {topic}'
+settings.expect_delay: '{min} ile {max} arasında bir saniye değeri olmalı'
+log.autodelete_failed: '{chat}/{id} mesajı silinemedi'
+log.autodelete_changed: '{chat}/{id} mesajı düzenlenmiş, bu yüzden silinmedi'
+log.autodelete_save_failed: 'Bekleyen silme işlemleri kaydedilemedi'
+log.flood_wait: 'Telegram {seconds} sn beklemeyi istedi (deneme {attempt}/{total}); bekleniyor'
+log.shell_command: 'Terminal komutu: {command}'
+log.shell_dangerous: 'Tehlikeli terminal komutu: {command}'
+on.any_user: 'herkes'
+on.any_media: 'herhangi'
+on.media_invalid: 'Geçersiz medya türü: {value}. Şunlardan birini seçin: {choices}'
+settings.expect_timezone: 'Europe/Istanbul gibi bir saat dilimi adı olmalı ya da bilgisayarın saat dilimi için boş bırakılmalı'
+modules.search_list: |-
+  {items}
+
+  Birini modules.install("sahip/depo") ile kurabilirsiniz.
+modules.search_item: '{index}. {name} ({stars} yıldız) - {description}'
+modules.search_empty: 'Modül bulunamadı. Yalnızca kurpy-module konusuna sahip GitHub depoları listelenir.'
+modules.search_failed: 'Modül araması yapılamadı: {reason}'
+restore.reply: 'restore() komutunu yedek .zip dosyasını yanıtlayarak yazın.'
+restore.type: 'Dosya, backup() ile alınmış bir .zip yedeği olmalı.'
+restore.too_large: 'Yedek geri yüklenemeyecek kadar büyük.'
+restore.invalid: 'Dosya geçerli bir yedek arşivi değil.'
+restore.none: 'Yedekte geri yüklenebilecek dosya yok.'
+restore.confirm: '{name} dosyasından {count} dosya geri yüklensin mi? Aynı adlı ayarlar, modüller ve kod parçaları üzerine yazılır. API bilgileriniz, oturumunuz ve gizli değerleriniz korunur.'
+restore.done: '{count} dosya geri yüklendi. Geri yüklenen modülleri, görevleri ve tetikleyicileri yüklemek için restart() ile yeniden başlatın.'
+restore.config_invalid: 'Yedekteki config.yml geçerli değil, bu yüzden geri yüklenmedi.'
+restore.failed: 'Yedek geri yüklenemedi: {reason}'
+ai.model_needed: '{provider} sağlayıcısı için model ayarlanmamış. settings("ai.model", "model-adı") ile ayarlayın.'
+ai.memory_cleared: 'Bu sohbetin konuşma belleği temizlendi.'
+ai.fix_apply_hint: 'Düzeltilmiş kodu tek bir ```python bloğuna koy.'
+ai.fix_no_code: 'Yanıtta kod bloğu yok, bu yüzden hiçbir şey çalıştırılmadı.'
+ai.fix_confirm: |-
+  Yapay zekanın önerdiği kod çalıştırılsın mı?
+
+  {code}
+ai.fix_confirm_short: 'Yukarıdaki yanıtın ilk kod bloğu çalıştırılsın mı?'
+history.search_usage: 'Aranacak bir sözcük girin: history.search("sözcük")'
+history.search_none: 'Hiçbir geçmiş kaydı {query} içermiyor.'
+history.search_list: |-
+  {query} için eşleşmeler:
+  {items}
+
+  Birini history.run(numara) ile çalıştırın.
+at.added: '{name} tek seferlik görevi {when} için zamanlandı'
+at.when_invalid: 'Geçersiz zaman: {value}. Örnekler: "10m", "2h", "09:30", "yarın 09:00", "2026-12-31 18:00"'
+at.past: 'Bu zaman geçmiş: {value}'
+at.empty: 'Zamanlanmış tek seferlik görev yok.'
+at.item: '{index}. {name} - {when}'
+at.list: |-
+  Tek seferlik görevler:
+  {items}
+at.cancelled: '{name} tek seferlik görevi iptal edildi'
+at.not_found: '{name} adlı tek seferlik görev yok'
+away.text_needed: 'Yanıt metnini girin: away.on("Şu an yokum", "2h")'
+away.invalid: 'Geçersiz süre: {value}. Örnekler: "30m", "2h", "1d"'
+away.until_never: 'siz kapatana kadar'
+away.enabled: 'Meşgul modu {until} açık. Her kişiye yanıt {cooldown} içinde bir kez gönderilir.'
+away.disabled: 'Meşgul modu kapatıldı.'
+away.status_on: |-
+  Meşgul modu: açık ({until})
+  Yanıt: {text}
+  Bekleme: {cooldown}
+  Gönderilen yanıt: {count}
+away.status_off: 'Meşgul modu: kapalı'
+log.away_failed: 'Meşgul yanıtı gönderilemedi'
+log.away_save_failed: 'Meşgul modu kaydedilemedi'
+status.text: |-
+  Kurpy {version}
+  Çalışma süresi: {uptime}
+  Telegram: {connection}
+  Bellek: {memory}
+  Görevler: {jobs}
+  Tek seferlik görevler: {once}
+  Tetikleyiciler: {triggers}
+  Meşgul modu: {away}
+  Silinmeyi bekleyenler: {pending}
+  Son hata: {error}
+status.connected: 'bağlı'
+status.disconnected: 'bağlı değil'
+status.count: '{active} etkin, {paused} duraklatılmış'
+digest.text: |-
+  Hata özeti ({count}):
+  {items}
+log.digest_failed: 'Hata özeti gönderilemedi'
+away.until_time: '{time} zamanına kadar'
+notify.saved: 'Kayıtlı Mesajlar sohbetine'
+notify.log_chat: '{chat} log sohbetine'
+log.notify_fallback: '{chat} log sohbetine gönderilemedi ({reason}); bunun yerine Kayıtlı Mesajlar''a gönderildi'
+settings.expect_chat: 'boş (Kayıtlı Mesajlar), -1001234567890 gibi bir sohbet kimliği ya da @kullanıcıadı olmalı'
+missed.text: |-
+  Kurpy kapalıyken zamanı gelen şu görevler atlandı:
+  {items}
+missed.item_recurring: '- {name}: zamanı {due} idi; sonraki çalışma {next}'
+missed.item_once: '- {name}: zamanı {due} idi; iptal edildi'
+log.missed_notify_failed: 'Atlanan görevlerle ilgili bildirim gönderilemedi'
+confirm.replace_alias: '{name} takma adı zaten var ve değiştirilecek.'
+confirm.replace_job: '{name} görevi zaten var ve değiştirilecek.'
+confirm.replace_snippet: '{name} kod parçası zaten var ve değiştirilecek.'
+confirm.replace_snippets: 'Bu kod parçaları zaten var ve değiştirilecek: {names}.'
+confirm.replace_trigger: '{name} tetikleyicisi zaten var ve değiştirilecek.'
+confirm.replace_module: '{name} modülü zaten var ve değiştirilecek.'
+confirm.replace_secret: '{name} gizli değeri zaten var ve değiştirilecek. Onaylayınca değeri içeren mesaj silinir.'
+every.when_every: 'her {span}'
+every.when_daily: 'her gün {time}'
+every.when_cron: 'cron {expr}'
+ai.models_none: '{provider} için model döndürülmedi.'
+ai.models_current: ' (geçerli)'
+ai.models_list: |-
+  {provider} modelleri:
+  {items}
+
+  Birini settings("ai.model", "ad") ile seçin.
+settings.edit_unknown: "Eşleşen ayar yok: {text}. 1 ile {count} arasında bir numara ya da ayar adı yazın, çıkmak için q yazın."
+settings.edit_ambiguous: "Birden çok ayar eşleşti: {matches}. Numarayı ya da tam adı yazın."
+settings.hint_choices: "şunlardan biri: {choices}"
+settings.hint_range: "sayı, {min} ile {max} arası"
+settings.empty: "boş"
+settings.group_general: "Genel"
+settings.group_limits: "Sınırlar"
+settings.group_privacy: "Gizlilik ve güvenlik"
+settings.group_output: "Çıktı ve yardım"
+settings.group_notices: "Bildirimler"
+settings.group_protected: "Korumalı"
+settings.group_ai: "Yapay zekâ"
+settings.desc.core.language: "Arayüz dili"
+settings.desc.core.log_level: "Günlük ayrıntı düzeyi"
+settings.desc.core.timezone: "Zamanlamalar için saat dilimi"
+settings.desc.core.persist_vars: "Değişkenleri otomatik kaydet"
+settings.desc.core.disabled_modules: "Yüklenmeyecek yerleşik özellikler"
+settings.desc.core.initial_edit_delay: "\"Çalışıyor\" işaretinden önce bekleme, sn"
+settings.desc.core.eval_timeout: "Kod süre sınırı, sn (0 = sınırsız)"
+settings.desc.core.shell_timeout: "sh() süre sınırı, sn"
+settings.desc.core.max_output_kb: "Çıktı sınırı, KB (0 = sınırsız)"
+settings.desc.core.shell_max_kb: "Kabuk çıktısı sınırı, KB"
+settings.desc.core.max_module_kb: "Modül boyut sınırı, KB"
+settings.desc.core.max_memory_mb: "Bellek sınırı, MB (0 = kapalı)"
+settings.desc.core.flood_max_wait: "Telegram yavaşlatınca en çok bekleme, sn"
+settings.desc.core.mask_phone: "Telefon numarasını gizle"
+settings.desc.core.mask_saved_messages: "Kayıtlı Mesajlar'da da gizle"
+settings.desc.core.confirm_dangerous: "Tehlikeli işlemlerde yes() onayı"
+settings.desc.core.pretty_output: "Uzun listeleri girintili göster"
+settings.desc.core.help_auto_delete: "Yardımı otomatik sil"
+settings.desc.core.help_delete_after: "Yardımın silinme süresi, sn"
+settings.desc.core.log_chat: "Bildirimlerin sohbeti (boş = Kayıtlı Mesajlar)"
+settings.desc.core.failure_digest_hours: "Hata özeti aralığı, saat (0 = hemen)"
+settings.desc.ai.provider: "Yapay zekâ sağlayıcısı"
+settings.desc.ai.model: "Model adı"
+settings.desc.ai.base_url: "Özel API adresi (boş = varsayılan)"
+settings.desc.ai.max_tokens: "Yanıt uzunluğu sınırı"
+settings.desc.ai.max_context: "Bağlam karakter sınırı (0 = sınırsız)"
+settings.desc.ai.memory: "Hatırlanan soru-yanıt sayısı (0 = kapalı)"
+settings.desc.ai.stream: "Yanıtı yazılırken göster"
+log.settings_delete_failed: Ayar mesajındaki yanıt silinemedi
+log.settings_block_lost: Ayar bloğu düzenlenemedi, düzenleme kapatıldı
+settings.edit_timeout: "Süre doldu, düzenleme kapatıldı."

@@ -132,3 +132,46 @@ def test_migrate_legacy_config(monkeypatch):
     assert (1, 2) in ignored
     assert 'core.reactions_fix.messages' in legacy.removed
     assert migrate_legacy_config(_LegacyConfig({})) == 0
+
+
+def test_default_data_dir_depends_on_how_kurpy_is_installed(tmp_path):
+    from pathlib import Path
+
+    from kurpy.system.directories import default_data_dir
+
+    checkout = tmp_path / 'checkout'
+    checkout.mkdir()
+    (checkout / 'pyproject.toml').write_text('')
+    home = Path('/home/someone')
+    assert default_data_dir(checkout, 'linux', {}, home) == checkout / 'data'
+
+    installed = tmp_path / 'site-packages'
+    assert default_data_dir(installed, 'linux', {}, home) == home / '.local/share/kurpy'
+    assert default_data_dir(installed, 'linux', {'XDG_DATA_HOME': '/x'}, home) == Path('/x/kurpy')
+    assert default_data_dir(installed, 'darwin', {}, home) == (
+        home / 'Library/Application Support/kurpy'
+    )
+    assert default_data_dir(installed, 'win32', {'APPDATA': 'C:/Roaming'}, home) == Path(
+        'C:/Roaming/kurpy'
+    )
+    assert default_data_dir(installed, 'win32', {}, home) == home / 'AppData/Roaming/kurpy'
+
+
+@pytest.mark.skipif(sys.platform == 'win32', reason='POSIX permissions')
+def test_restrict_permissions_makes_the_folder_and_session_private(tmp_path):
+    from kurpy.system.directories import restrict_permissions
+
+    folder = tmp_path / 'data'
+    folder.mkdir(mode=0o755)
+    folder.chmod(0o755)
+    session = folder / 'kurpy.session'
+    session.write_text('x')
+    session.chmod(0o644)
+    other = folder / 'config.yml'
+    other.write_text('x')
+    other.chmod(0o644)
+    restrict_permissions(folder)
+    assert folder.stat().st_mode & 0o777 == 0o700
+    assert session.stat().st_mode & 0o777 == 0o600
+    assert other.stat().st_mode & 0o777 == 0o644
+    restrict_permissions(tmp_path / 'missing')

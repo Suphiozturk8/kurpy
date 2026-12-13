@@ -3,7 +3,7 @@ import sys
 from collections.abc import Callable, Iterable
 from logging.handlers import RotatingFileHandler
 
-from kurpy.storage.secrets import redact
+from kurpy.storage.secrets import MIN_REDACT_LENGTH, redact
 from kurpy.system.directories import DATA_DIR
 
 LOG_FILE = DATA_DIR / 'kurpy.log'
@@ -11,7 +11,6 @@ LOG_FORMAT = '[%(asctime)s] [%(name)s] [%(levelname)s] %(message)s'
 LOG_DATE_FORMAT = '%Y-%m-%d %H:%M:%S'
 MAX_BYTES = 512 * 1024
 TAIL_BYTES = 128 * 1024
-MIN_SENSITIVE_LENGTH = 6
 REDACTED = '<hidden>'
 
 SensitiveValues = Callable[[], Iterable[str | None]]
@@ -25,13 +24,17 @@ class RedactingFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         text = redact(super().format(record))
         for value in self._sensitive_values():
-            if value and len(value) >= MIN_SENSITIVE_LENGTH:
+            if value and len(value) >= MIN_REDACT_LENGTH:
                 text = text.replace(value, REDACTED)
         return text
 
 
+class ConsoleFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not getattr(record, 'file_only', False)
+
+
 def configure_logging(sensitive_values: SensitiveValues = lambda: ()) -> None:
-    """Log to the console and to a rotating file, hiding secrets in both."""
     formatter = RedactingFormatter(sensitive_values)
     root = logging.getLogger()
     root.setLevel(logging.INFO)
@@ -40,6 +43,7 @@ def configure_logging(sensitive_values: SensitiveValues = lambda: ()) -> None:
     if logging.StreamHandler not in handler_types:
         console = logging.StreamHandler(sys.stderr)
         console.setFormatter(formatter)
+        console.addFilter(ConsoleFilter())
         root.addHandler(console)
     if RotatingFileHandler not in handler_types:
         file_handler = RotatingFileHandler(

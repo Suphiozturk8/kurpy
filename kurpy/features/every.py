@@ -4,14 +4,16 @@ origin: kurpy://builtin_module/every
 priority: 910
 """
 
+import re
 import time
-from datetime import datetime
 
 import kurpy.api
 from kurpy import app
+from kurpy.api import confirm
 from kurpy.api.code_tools import code_or_reply
 from kurpy.engine.scheduler import (
     MIN_INTERVAL,
+    format_last_run,
     format_span,
     parse_schedule,
     scheduler,
@@ -19,11 +21,27 @@ from kurpy.engine.scheduler import (
 from kurpy.i18n import t
 from kurpy.system.utils import is_valid_name
 
-TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+DAILY_RGX = re.compile(r'^(\d{1,2}) (\d{1,2}) \* \* \*$')
+
+
+def _describe(seconds: float, cron: str | None) -> str:
+    if not cron:
+        return format_span(seconds)
+    daily = DAILY_RGX.match(cron)
+    if daily:
+        return t('every.when_daily', time=f'{int(daily[2]):02d}:{int(daily[1]):02d}')
+    return t('every.when_cron', expr=cron)
 
 
 def _schedule(job) -> str:
-    return job.cron if job.cron else format_span(job.interval)
+    return _describe(job.interval, job.cron)
+
+
+def _listed(job) -> str:
+    if job.cron:
+        return _schedule(job)
+    return t('every.when_every', span=_schedule(job))
 
 
 def _state(job) -> str:
@@ -32,7 +50,7 @@ def _state(job) -> str:
 
 def _next(job) -> str:
     if not job.enabled:
-        return t('every.none')
+        return t('common.none')
     if job.next_run <= time.time():
         return t('every.now')
     return format_span(job.next_run - time.time())
@@ -59,9 +77,22 @@ class EveryObject:
         if error:
             return error
         chat_id = message.chat.id if message else None
-        replaced = scheduler.add(name, seconds, code, cron_text, chat_id)
-        key = 'every.replaced' if replaced else 'every.added'
-        return t(key, name=repr(name), interval=cron_text or format_span(seconds))
+
+        async def proceed():
+            replaced = scheduler.add(name, seconds, code, cron_text, chat_id)
+            key = 'every.replaced' if replaced else 'every.added'
+            return t(key, name=repr(name), interval=_describe(seconds, cron_text))
+
+        current = scheduler.jobs.get(name)
+        if current is not None and (current.interval, current.cron or None, current.code) != (
+            seconds,
+            cron_text or None,
+            code,
+        ):
+            pending = confirm.guard(t('confirm.replace_job', name=repr(name)), proceed)
+            if pending:
+                return pending
+        return await proceed()
 
     def remove(self, name: str) -> str:
         if not scheduler.remove(str(name)):
@@ -82,11 +113,6 @@ class EveryObject:
         job = scheduler.jobs.get(str(name))
         if job is None:
             return t('every.not_found', name=repr(name))
-        last = (
-            datetime.fromtimestamp(job.last_run).strftime(TIME_FORMAT)
-            if job.last_run
-            else t('every.none')
-        )
         return t(
             'every.show',
             name=job.name,
@@ -94,8 +120,8 @@ class EveryObject:
             interval=_schedule(job),
             next=_next(job),
             runs=job.runs,
-            last=last,
-            error=job.last_error or t('every.none'),
+            last=format_last_run(job.last_run),
+            error=job.last_error or t('common.none'),
             code=job.code.rstrip(),
         )
 
@@ -109,18 +135,19 @@ class EveryObject:
         return str(self)
 
     def __str__(self):
-        if not scheduler.jobs:
+        recurring = [job for job in scheduler.jobs.values() if not job.once]
+        if not recurring:
             return t('every.empty')
         items = [
             t(
                 'every.item',
                 index=index,
                 name=job.name,
-                interval=_schedule(job),
+                interval=_listed(job),
                 state=_state(job),
                 next=_next(job),
             )
-            for index, job in enumerate(scheduler.jobs.values(), start=1)
+            for index, job in enumerate(recurring, start=1)
         ]
         return t('every.list', items='\n'.join(items))
 

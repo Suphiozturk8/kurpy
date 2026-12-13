@@ -28,12 +28,6 @@ def get_content_hash(message: Message) -> str:
 
 
 class ReactionsFixResult(Enum):
-    """What to do with an edit update.
-
-    Telegram also sends an edit update when someone reacts to a message, so an
-    edit is only evaluated when the message content really changed.
-    """
-
     IGNORE = 1
     EVALUATE = 2
     SHOW_WARNING = 3

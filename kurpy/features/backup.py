@@ -5,42 +5,58 @@ priority: 840
 """
 
 import asyncio
-import io
 import zipfile
 from datetime import datetime
 
 from pyrogram import errors
 
 from kurpy import app
-from kurpy.system.directories import DATA_DIR
+from kurpy.api import confirm, download_bytes, get_reply_message
+from kurpy.engine import notify
+from kurpy.engine.restore import MAX_RESTORE_BYTES, apply_restore, build_archive, read_archive
 from kurpy.i18n import t
-
-SKIPPED_DIRS = {'workdir', 'downloads', '__pycache__'}
-SKIPPED_SUFFIXES = ('.session', '.session-journal', '.log', '.log.1')
-SKIPPED_NAMES = {'secrets.json', 'vars.pkl'}
-
-
-def _build_archive() -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(DATA_DIR.rglob('*')):
-            relative = path.relative_to(DATA_DIR)
-            if not path.is_file() or SKIPPED_DIRS & set(relative.parts):
-                continue
-            if path.name.endswith(SKIPPED_SUFFIXES) or path.name in SKIPPED_NAMES:
-                continue
-            archive.write(path, relative.as_posix())
-    return buffer.getvalue()
 
 
 async def backup():
     name = f'kurpy-backup-{datetime.now():%Y%m%d-%H%M%S}.zip'
     try:
-        data = await asyncio.to_thread(_build_archive)
-        await app.client.send_document('me', io.BytesIO(data), file_name=name)
+        data = await asyncio.to_thread(build_archive)
+        target = await notify.send_document(data, name)
     except (OSError, errors.RPCError) as e:
         return t('backup.failed', reason=e)
-    return t('backup.done', name=name)
+    return t('backup.done', name=name, target=target)
 
 
-__all__ = ['backup']
+async def restore():
+    message = app.ctx.msg
+    replied = await get_reply_message(message) if message else None
+    if replied is None or not replied.document:
+        return t('restore.reply')
+    name = replied.document.file_name or ''
+    if not name.endswith('.zip'):
+        return t('restore.type')
+    data, error = await download_bytes(replied, MAX_RESTORE_BYTES)
+    if error:
+        return error
+    try:
+        files, skipped = await asyncio.to_thread(read_archive, data)
+    except (OSError, errors.RPCError) as e:
+        return t('restore.failed', reason=e)
+    except zipfile.BadZipFile:
+        return t('restore.invalid')
+    except ValueError:
+        return t('restore.too_large')
+    if not files:
+        return t('restore.none')
+
+    async def proceed():
+        try:
+            return apply_restore(files, skipped)
+        except OSError as e:
+            return t('restore.failed', reason=e)
+
+    pending = confirm.guard(t('restore.confirm', count=len(files), name=name), proceed, always=True)
+    return pending if pending else await proceed()
+
+
+__all__ = ['backup', 'restore']

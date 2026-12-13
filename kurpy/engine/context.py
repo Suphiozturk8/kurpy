@@ -100,7 +100,6 @@ class Context:
 
     @staticmethod
     def _init_stdio(flush_handler: Callable[[], None]):
-        # Imported here: kurpy.api imports this module while it is being initialised.
         from kurpy.api.config import config
 
         limit = int(config.number('core.max_output_kb') * 1024)

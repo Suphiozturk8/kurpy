@@ -54,10 +54,13 @@ def entries() -> list[tuple[int, Any]]:
     return list(_store)
 
 
-def preview(value: Any) -> str:
-    text = repr(value).replace('\n', ' ')
-    if len(text) > PREVIEW_LENGTH:
-        text = text[:PREVIEW_LENGTH].rstrip() + '...'
+def preview(value: Any, length: int = PREVIEW_LENGTH) -> str:
+    try:
+        text = repr(value).replace('\n', ' ')
+    except Exception:
+        return '?'
+    if len(text) > length:
+        text = text[:length].rstrip() + '...'
     return text
 
 

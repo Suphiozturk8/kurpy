@@ -13,6 +13,7 @@ import sys
 import kurpy.api
 from kurpy.api.config import config
 from kurpy.engine import post_eval, results
+from kurpy.engine.utils import format_size
 from kurpy.i18n import t
 from kurpy.storage.jsonstore import write_atomic
 from kurpy.system import flush
@@ -38,24 +39,9 @@ def _user_items() -> dict:
 
 def _size(value) -> str:
     try:
-        size = sys.getsizeof(value)
+        return format_size(sys.getsizeof(value))
     except TypeError:
         return '?'
-    for unit in ('B', 'KB', 'MB'):
-        if size < 1024:
-            return f'{size:.0f} {unit}'
-        size /= 1024
-    return f'{size:.1f} GB'
-
-
-def _preview(value) -> str:
-    try:
-        text = repr(value).replace('\n', ' ')
-    except Exception:
-        return '?'
-    if len(text) > PREVIEW_LENGTH:
-        text = text[:PREVIEW_LENGTH].rstrip() + '...'
-    return text
 
 
 def _write_file(items: dict) -> tuple[int, list[str]]:
@@ -137,7 +123,7 @@ class VarsObject:
         items = _user_items()
         for name in items:
             kurpy.api.variables.pop(name, None)
-        return t('vars.cleared', count=len(items))
+        return t('vars.removed', count=len(items))
 
     def save(self) -> str:
         try:
@@ -171,7 +157,7 @@ class VarsObject:
                 name=name,
                 type=type(value).__name__,
                 size=_size(value),
-                preview=_preview(value),
+                preview=results.preview(value, PREVIEW_LENGTH),
             )
             for name, value in sorted(items.items())
         ]

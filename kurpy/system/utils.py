@@ -11,6 +11,8 @@ type JSON = bool | int | float | str | list[JSON] | dict[str, JSON] | None
 UNDEFINED = object()
 NAME_RGX = re.compile(r'[\w\-]+')
 FILENAME_PREFIX = 'kurpy://'
+USER_AGENT = 'Kurpy'
+HTTP_TIMEOUT = 15.0
 
 _id_counter = itertools.count(1)
 
@@ -20,10 +22,6 @@ def is_valid_name(name: str) -> bool:
 
 
 def run_cmd(args: list[str], cwd: Path | None = None) -> str:
-    """Run a command and return its stripped standard output.
-
-    Raises subprocess.CalledProcessError, carrying stderr, on a non-zero exit code.
-    """
     result = subprocess.run(
         args,
         capture_output=True,

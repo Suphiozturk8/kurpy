@@ -2,6 +2,7 @@ language.name: English
 title.result: Result
 title.running: Running
 title.error: Error
+title.done: Done
 label.duration: 'Time: {value}'
 duration.seconds: '{value} s'
 duration.minutes: '{minutes} min {seconds} s'
@@ -86,6 +87,9 @@ update.failed: |-
   {details}
 update.up_to_date: Already up to date
 update.done: 'Updated successfully. Current version: {version}'
+update.check_new: 'A new version is available: {latest} (you are running {current}).'
+update.check_current: 'Kurpy is up to date ({current}).'
+update.check_failed: 'Could not check for updates: {reason}'
 run.reply_needed: Reply to a message that contains the code to run
 modules.reply_or_code: Reply to a message or provide the code as an argument
 modules.name_unknown: Could not determine the module name. Use modules.add('name') to specify it
@@ -134,7 +138,7 @@ sysinfo.text: |-
   Memory: {memory}
   Disk: {disk}
   Uptime: {uptime}
-info.none: none
+common.none: none
 info.message: 'Message: {id}'
 info.chat: |-
   Chat: {title} ({id})
@@ -153,7 +157,7 @@ files.missing: 'File not found: {path}'
 files.not_file: 'Not a file: {path}'
 files.reply_needed: Reply to a message with media to download it
 files.no_media: The replied message has no media to download
-files.download_failed: The file could not be downloaded
+common.download_failed: The file could not be downloaded
 files.uploading: Uploading
 files.downloading: Downloading
 files.downloaded: 'Downloaded: {path}'
@@ -171,7 +175,7 @@ history.invalid: 'Invalid index: {value}'
 history.cleared: Code history cleared
 snippets.name_needed: 'Give the snippet a name: snippets.save("name")'
 snippets.name_invalid: 'Invalid snippet name: {name}. Only letters, digits, underscore and hyphen are allowed'
-snippets.reply_or_code: Reply to a message or pass the code as the second argument
+common.reply_or_code: Reply to a message or pass the code as the second argument
 snippets.saved: Snippet {name} saved
 snippets.not_found: No snippet named {name}
 snippets.removed: Snippet {name} deleted
@@ -188,15 +192,16 @@ logs.empty: The log is empty
 logs.read_failed: 'Could not read the log: {reason}'
 backup.failed: 'Could not create the backup: {reason}'
 backup.done: |-
-  Backup sent to your Saved Messages chat: {name}
+  Backup sent to {target}: {name}
   It contains config.yml (including your API credentials), modules, snippets and history. The session file is not included; if you restore it you will have to log in again.
 settings.list: |-
   Settings:
+
   {items}
 
   Use settings("key", value) to change one and settings("key", reset=True) to reset it.
   API credentials and proxy cannot be changed from chat.
-settings.item: '{name} = {value}  (default: {default})'
+settings.was: 'default: {default}'
 settings.hidden: hidden
 settings.unknown: 'Unknown setting: {name}'
 settings.protected: '{name} cannot be shown or changed from chat. Edit config.yml by hand'
@@ -206,8 +211,7 @@ settings.reset: '{name} was reset to its default'
 settings.restart_needed: ' (takes effect after Kurpy restarts)'
 settings.expect_number: must be a number, 0 or greater
 settings.expect_bool: must be True or False
-settings.expect_language: 'must be one of: {choices}'
-settings.expect_level: must be DEBUG, INFO, WARNING, ERROR or CRITICAL
+settings.expect_choice: 'must be one of: {choices}'
 settings.expect_list: must be a list of strings
 log.json_broken: Could not read {path}, the broken file was kept as {backup}
 log.job_invalid: 'Skipped an invalid job record: {item}'
@@ -215,14 +219,12 @@ log.jobs_save_failed: Could not save the jobs
 log.job_failed: Job {name} failed
 log.job_notify_failed: Could not send the failure notice for job {name}
 log.alias_conflict: 'Could not load alias {name}: another definition with the same name exists'
-unit.seconds: '{value} s'
 unit.minutes: '{value} min'
 unit.hours: '{value} h'
 unit.days: '{value} d'
 alias.name_needed: 'Give the alias a name: alias.add("name", "code")'
 alias.name_invalid: 'Invalid alias name: {name}. It must be a valid Python name'
 alias.name_reserved: The name {name} is already in use, choose another
-alias.reply_or_code: Reply to a message or pass the code as the second argument
 alias.added: Alias {name} saved. Call it with {name}(); arguments arrive in the args list inside the code
 alias.not_found: No alias named {name}
 alias.removed: Alias {name} deleted
@@ -247,12 +249,11 @@ every.paused: Job {name} paused
 every.resumed: Job {name} resumed
 every.state_active: active
 every.state_paused: paused
-every.none: none
 every.now: now
 every.empty: |-
   No jobs.
   Add one with every.add("name", "5m", "code").
-every.item: '{index}. {name} - every {interval} - {state} - next: {next}'
+every.item: '{index}. {name} - {interval} - {state} - next: {next}'
 every.list: |-
   Your jobs:
   {items}
@@ -328,7 +329,10 @@ confirm.required: |-
   Confirmation required: {action}
   Type yes() within {seconds} seconds to continue, or no() to cancel.
 confirm.sh: 'Run the command: {command}'
-confirm.update: 'Remote modules will be updated: {names}'
+confirm.update: |-
+  Remote modules will be updated: {names}
+
+  {diff}
 doc.defined_in: 'Defined in: {file}:{line}'
 doc.no_doc: No documentation.
 error.at_line: 'Line {line}: {text}'
@@ -340,6 +344,7 @@ fmt.unavailable: No formatter found. Install one with pip("ruff").
 hint.module_missing: 'Hint: install it with pip("{name}").'
 http.scheme: 'Only http and https addresses are supported: {url}'
 http.too_large: The response exceeds the {mb} MB limit
+http.network_error: 'Connection failed: {reason}'
 inspect.empty: No public attributes.
 inspect.fields: 'Fields ({count}):'
 inspect.header: 'Type: {type}'
@@ -359,7 +364,7 @@ log.vars_load_failed: Could not load variables
 log.vars_save_failed: Could not save variables
 modules.install_download_failed: 'Could not download the module: {source}'
 modules.install_invalid: 'Invalid source: {source}. Usage: modules.install("user/repo") or a .py address.'
-modules.install_usage: 'Usage: modules.install("user/repo") or modules.install("https://.../module.py")'
+modules.install_usage: 'Usage: modules.install("user/repo"), modules.install("user/repo@tag") or modules.install("https://.../module.py")'
 modules.installed: 'Module installed and run: {name}'
 modules.update_none: No modules to update.
 modules.updated: 'Modules updated: {names}'
@@ -390,6 +395,8 @@ on.show: |-
   Type: {kind}
   State: {state}
   Chat: {chat}
+  User: {user}
+  Media: {media}
   Runs: {runs}
   Last run: {last}
   Last error: {error}
@@ -414,7 +421,7 @@ pip.start_failed: 'Could not start pip: {reason}'
 pip.timeout: pip did not finish within {seconds} seconds
 pip.usage: 'Usage: pip("package") or pip("package>=1.0", upgrade=True)'
 pip.venv_note: Packages were installed into the virtual environment {path}. Kurpy itself does not use it; py() and sh() do.
-profile.syntax: 'Syntax error: {reason}'
+common.syntax: 'Syntax error: {reason}'
 qr.missing: 'The qrcode package is required for QR codes: pip("qrcode[pil]")'
 rich.image_failed: Could not send the image.
 rich.image_sent: Image sent.
@@ -433,16 +440,16 @@ secrets.delete_failed: "{name} was saved but the message containing the value co
 secrets.usage: 'Usage: secrets.set("NAME", "value"). The message that contains the value is deleted automatically.'
 settings.edit_cancelled: Editing cancelled.
 settings.edit_pick: |-
-  Type the number of the setting you want to edit (q to quit):
+  Type the number or the name of the setting you want to edit (q to quit):
+
   {items}
 settings.edit_prompt: |-
-  {name} = {value} (default: {default})
-  Type the new value ({kind}). Type - to reset to the default, q to quit.
-settings.expect_provider: must be anthropic or openai
+  {name} - {description}
+  Now: {value} (default: {default})
+  New value ({hint}). Type - to reset to the default, b for the list, q to quit.
 settings.expect_url: must be an address starting with http:// or https://, or empty
 settings.expect_text: must be text
 settings.kind_bool: true or false
-settings.kind_choice: one of the allowed values
 settings.kind_list: comma-separated list
 settings.kind_number: number
 settings.kind_text: text
@@ -450,19 +457,18 @@ short.failed: Shortening failed (HTTP {status})
 short.invalid: 'Invalid address: {url}'
 snippets.export_failed: Could not send the file.
 snippets.exported: 'Sent: {name}'
-snippets.load_invalid: The file could not be read or is not valid.
+common.file_invalid: The file could not be read or is not valid.
 snippets.load_none: No valid snippets to import were found.
 snippets.load_reply: Reply to a message that contains a .py or .zip file.
-snippets.load_skipped: 'Skipped: {names}'
-snippets.load_too_large: The file is too large.
+common.skipped: 'Skipped: {names}'
+common.file_too_large: The file is too large.
 snippets.load_type: Only .py and .zip files are supported.
 snippets.loaded: '{count} snippets imported: {names}'
 timeit.result: '{number} loops, best of {repeat}: {time} per loop'
-timeit.syntax: 'Syntax error: {reason}'
 tr.failed: Translation failed (HTTP {status})
 trace.empty: No error recorded.
 trace.sent: The full traceback was sent as traceback.txt.
-vars.cleared: '{count} variables removed.'
+vars.removed: '{count} variables removed.'
 vars.empty: No user variables.
 vars.item: '{name}: {type} ({size}) {preview}'
 vars.list: |-
@@ -473,7 +479,6 @@ vars.loaded: '{count} variables loaded.'
 vars.name_needed: Give the name of the variable to remove.
 vars.no_file: There is no saved variables file.
 vars.not_found: 'Variable not found: {name}'
-vars.removed: '{count} variables removed.'
 vars.save_failed: 'Could not save: {reason}'
 vars.saved: '{count} variables saved.'
 vars.skipped: 'Skipped variables: {names}'
@@ -492,5 +497,175 @@ error.config_invalid: '{path} could not be read: {reason}. Fix the file and star
 error.config_position: 'line {line}, column {column}: {problem}'
 error.config_not_mapping: 'the file must contain "key: value" settings'
 log.level_invalid: 'Unknown log level: {value}. Using INFO.'
+log.edit_failed: 'The message could not be edited: {reason}'
 log.flush_failed: 'Could not save pending data: {name}'
 setup.api_hash_empty: api_hash cannot be empty.
+common.on: 'on'
+common.off: 'off'
+help.delete_notice: 'This message will be deleted in {delay}. See help.timer() to change this.'
+help.timer_status: |-
+  Automatic deletion of help messages: {state}
+  Delay: {delay} (default: {default})
+
+  Change the delay with help.timer(30), turn it on or off with help.timer("on") or help.timer("off"), and reset both with help.timer(reset=True).
+help.timer_delay_set: 'Help messages will be deleted {delay} after they are shown. Automatic deletion is {state}.'
+help.timer_on: 'Automatic deletion of help messages is on ({delay}).'
+help.timer_off: 'Automatic deletion of help messages is off.'
+help.timer_reset: 'Automatic deletion was reset to its defaults: {state}, {delay}.'
+help.timer_invalid: 'Invalid value: {value}. Use a number of seconds or a time such as "30s", "2m" or "1h" ({min} to {max}), or "on" / "off".'
+help.search_title: 'Results for: {topic}'
+settings.expect_delay: 'must be a number of seconds between {min} and {max}'
+log.autodelete_failed: 'Could not delete the message {chat}/{id}'
+log.autodelete_changed: 'The message {chat}/{id} was edited, so it was not deleted'
+log.autodelete_save_failed: 'Could not save the pending deletions'
+log.flood_wait: 'Telegram asked to wait {seconds} s (attempt {attempt} of {total}); waiting'
+log.shell_command: 'Shell command: {command}'
+log.shell_dangerous: 'Dangerous shell command: {command}'
+on.any_user: 'anyone'
+on.any_media: 'any'
+on.media_invalid: 'Invalid media type: {value}. Choose one of: {choices}'
+settings.expect_timezone: 'must be a time zone name such as Europe/Istanbul, or empty for the computer''s time zone'
+modules.search_list: |-
+  {items}
+
+  Install one with modules.install("owner/repo").
+modules.search_item: '{index}. {name} ({stars} stars) - {description}'
+modules.search_empty: 'No modules found. Only GitHub repositories with the topic kurpy-module are listed.'
+modules.search_failed: 'Could not search for modules: {reason}'
+restore.reply: 'Reply to the backup .zip file with restore().'
+restore.type: 'The file must be a .zip backup made by backup().'
+restore.too_large: 'The backup is too large to restore.'
+restore.invalid: 'The file is not a valid backup archive.'
+restore.none: 'The backup has no files that can be restored.'
+restore.confirm: 'Restore {count} files from {name}? Settings, modules and snippets with the same names are overwritten. Your API credentials, session and secrets are kept.'
+restore.done: 'Restored {count} files. Restart Kurpy with restart() to load the restored modules, jobs and triggers.'
+restore.config_invalid: 'config.yml in the backup is not valid, so it was not restored.'
+restore.failed: 'Could not restore the backup: {reason}'
+ai.model_needed: 'No model is set for the provider {provider}. Set one with settings("ai.model", "model-name").'
+ai.memory_cleared: 'The conversation memory of this chat was cleared.'
+ai.fix_apply_hint: 'Put the corrected code in a single ```python block.'
+ai.fix_no_code: 'The answer has no code block, so nothing was run.'
+ai.fix_confirm: |-
+  Run the code the AI suggested?
+
+  {code}
+ai.fix_confirm_short: 'Run the first code block of the answer above?'
+history.search_usage: 'Give a word to search for: history.search("word")'
+history.search_none: 'No history entry contains {query}.'
+history.search_list: |-
+  Matches for {query}:
+  {items}
+
+  Run one with history.run(number).
+at.added: 'One-time job {name} scheduled for {when}'
+at.when_invalid: 'Invalid time: {value}. Examples: "10m", "2h", "09:30", "tomorrow 09:00", "2026-12-31 18:00"'
+at.past: 'That time has already passed: {value}'
+at.empty: 'No one-time jobs are scheduled.'
+at.item: '{index}. {name} - {when}'
+at.list: |-
+  One-time jobs:
+  {items}
+at.cancelled: 'One-time job {name} cancelled'
+at.not_found: 'No one-time job named {name}'
+away.text_needed: 'Give the reply text: away.on("I am away", "2h")'
+away.invalid: 'Invalid time: {value}. Examples: "30m", "2h", "1d"'
+away.until_never: 'until you turn it off'
+away.enabled: 'Away mode is on {until}. Each person gets the reply once every {cooldown}.'
+away.disabled: 'Away mode is off.'
+away.status_on: |-
+  Away mode: on ({until})
+  Reply: {text}
+  Cooldown: {cooldown}
+  Replies sent: {count}
+away.status_off: 'Away mode: off'
+log.away_failed: 'Could not send the away reply'
+log.away_save_failed: 'Could not save the away mode'
+status.text: |-
+  Kurpy {version}
+  Running for: {uptime}
+  Telegram: {connection}
+  Memory: {memory}
+  Jobs: {jobs}
+  One-time jobs: {once}
+  Triggers: {triggers}
+  Away mode: {away}
+  Pending deletions: {pending}
+  Last error: {error}
+status.connected: 'connected'
+status.disconnected: 'not connected'
+status.count: '{active} active, {paused} paused'
+digest.text: |-
+  Failure summary ({count}):
+  {items}
+log.digest_failed: 'Could not send the failure summary'
+away.until_time: 'until {time}'
+notify.saved: 'your Saved Messages chat'
+notify.log_chat: 'the log chat {chat}'
+log.notify_fallback: 'Could not send to the log chat {chat} ({reason}); sent to Saved Messages instead'
+settings.expect_chat: 'must be empty (Saved Messages), a chat id such as -1001234567890, or a @username'
+missed.text: |-
+  Kurpy was not running when these jobs were due, so they were skipped:
+  {items}
+missed.item_recurring: '- {name}: was due {due}; next run {next}'
+missed.item_once: '- {name}: was due {due}; cancelled'
+log.missed_notify_failed: 'Could not send the notice about the skipped jobs'
+confirm.replace_alias: 'The alias {name} already exists and will be replaced.'
+confirm.replace_job: 'The job {name} already exists and will be replaced.'
+confirm.replace_snippet: 'The snippet {name} already exists and will be replaced.'
+confirm.replace_snippets: 'These snippets already exist and will be replaced: {names}.'
+confirm.replace_trigger: 'The trigger {name} already exists and will be replaced.'
+confirm.replace_module: 'The module {name} already exists and will be replaced.'
+confirm.replace_secret: 'The secret {name} already exists and will be replaced. The message containing the value is deleted once you confirm.'
+every.when_every: 'every {span}'
+every.when_daily: 'daily {time}'
+every.when_cron: 'cron {expr}'
+ai.models_none: 'No models were returned for {provider}.'
+ai.models_current: ' (current)'
+ai.models_list: |-
+  Models of {provider}:
+  {items}
+
+  Choose one with settings("ai.model", "name").
+settings.edit_unknown: "No setting matches: {text}. Type a number from 1 to {count} or a setting name, or q to quit."
+settings.edit_ambiguous: "More than one setting matches: {matches}. Type the number or the full name."
+settings.hint_choices: "one of: {choices}"
+settings.hint_range: "a number from {min} to {max}"
+settings.empty: "empty"
+settings.group_general: "General"
+settings.group_limits: "Limits"
+settings.group_privacy: "Privacy and safety"
+settings.group_output: "Output and help"
+settings.group_notices: "Notices"
+settings.group_protected: "Protected"
+settings.group_ai: "AI"
+settings.desc.core.language: "Interface language"
+settings.desc.core.log_level: "Log detail level"
+settings.desc.core.timezone: "Time zone for schedules"
+settings.desc.core.persist_vars: "Save variables automatically"
+settings.desc.core.disabled_modules: "Built-in features not to load"
+settings.desc.core.initial_edit_delay: "Wait before the running mark, s"
+settings.desc.core.eval_timeout: "Code time limit, s (0 = none)"
+settings.desc.core.shell_timeout: "sh() time limit, s"
+settings.desc.core.max_output_kb: "Output limit, KB (0 = none)"
+settings.desc.core.shell_max_kb: "Shell output limit, KB"
+settings.desc.core.max_module_kb: "Module size limit, KB"
+settings.desc.core.max_memory_mb: "Memory limit, MB (0 = off)"
+settings.desc.core.flood_max_wait: "Longest wait when Telegram slows down, s"
+settings.desc.core.mask_phone: "Hide your phone number"
+settings.desc.core.mask_saved_messages: "Also hide in Saved Messages"
+settings.desc.core.confirm_dangerous: "Ask yes() before risky actions"
+settings.desc.core.pretty_output: "Show long lists indented"
+settings.desc.core.help_auto_delete: "Delete help automatically"
+settings.desc.core.help_delete_after: "Seconds before help is deleted"
+settings.desc.core.log_chat: "Chat for notices (empty = Saved Messages)"
+settings.desc.core.failure_digest_hours: "Failure summary interval, h (0 = at once)"
+settings.desc.ai.provider: "AI provider"
+settings.desc.ai.model: "Model name"
+settings.desc.ai.base_url: "Custom API address (empty = default)"
+settings.desc.ai.max_tokens: "Answer length limit"
+settings.desc.ai.max_context: "Context character limit (0 = none)"
+settings.desc.ai.memory: "Remembered question-answer pairs (0 = off)"
+settings.desc.ai.stream: "Show the answer while it is written"
+log.settings_delete_failed: The reply to the settings message could not be deleted
+log.settings_block_lost: The settings block could not be edited, editing was closed
+settings.edit_timeout: "Time is up, editing was closed."

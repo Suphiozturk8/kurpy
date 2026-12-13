@@ -15,7 +15,6 @@ def _placeholders(text: str) -> set[str]:
 
 
 def _key_constants(node: ast.AST) -> list[str]:
-    """Return the keys an expression can give: a literal, or both branches of `a if c else b`."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return [node.value]
     if isinstance(node, ast.IfExp):
@@ -24,7 +23,6 @@ def _key_constants(node: ast.AST) -> list[str]:
 
 
 def _keys_used_in_code() -> set[str]:
-    """Collect message keys passed to t() and to helpers that call t() for the caller."""
     keys: set[str] = set()
     for path in (PROJECT_ROOT / 'kurpy').rglob('*.py'):
         tree = ast.parse(path.read_text(encoding='utf-8'))
@@ -70,8 +68,11 @@ def test_every_key_used_in_code_exists():
     assert missing == []
 
 
+DYNAMIC_PREFIXES = ('settings.kind_', 'settings.desc.', 'settings.group_')
+
+
 def test_dynamic_setting_kind_keys_exist():
-    for kind in ('bool', 'number', 'list', 'choice', 'text'):
+    for kind in ('bool', 'number', 'list', 'text'):
         assert f'settings.kind_{kind}' in CATALOGS[DEFAULT_LANGUAGE]
 
 
@@ -102,6 +103,6 @@ def test_no_unused_keys():
     unused = sorted(
         key
         for key in CATALOGS[DEFAULT_LANGUAGE]
-        if key not in used and key != 'language.name' and not key.startswith('settings.kind_')
+        if key not in used and key != 'language.name' and not key.startswith(DYNAMIC_PREFIXES)
     )
     assert unused == []

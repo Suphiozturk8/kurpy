@@ -1,0 +1,15 @@
+[Unit]
+Description=Kurpy Telegram userbot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kurpy
+WorkingDirectory=/opt/kurpy
+ExecStart=/opt/kurpy/.venv/bin/python -m kurpy
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -5,21 +5,28 @@ priority: 800
 """
 
 import asyncio
+import difflib
 import hashlib
-import re
 import urllib.error
-import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from pathlib import PurePosixPath
 
 from pyrogram.types import Message
 
 import kurpy.api
 from kurpy import app
-from kurpy.api import config, confirm, get_reply_message, get_text, parse_kurpy_message
-from kurpy.engine import rich_output
+from kurpy.api import (
+    config,
+    confirm,
+    download_bytes,
+    get_reply_message,
+    get_text,
+    parse_kurpy_message,
+)
+from kurpy.api.utils import is_own_message
+from kurpy.engine import module_search, module_source, rich_output
 from kurpy.engine.modules import (
+    DOCSTRING_RGX,
     Module,
     delete_module_file,
     deserialize_module,
@@ -28,15 +35,11 @@ from kurpy.engine.modules import (
     serialize_module,
 )
 from kurpy.i18n import t
-from kurpy.system.utils import is_valid_name
+from kurpy.system.utils import USER_AGENT, is_valid_name
 
-RAW_URL = 'https://raw.githubusercontent.com/{owner}/{repo}/HEAD/{path}'
-REPO_RGX = re.compile(r'^([\w.\-]+)/([\w.\-]+)(?:/(.+\.py))?$')
-BLOB_RGX = re.compile(r'^https://github\.com/([^/]+)/([^/]+)/blob/(.+)$')
-LOOPBACK_HOSTS = ('127.0.0.1', 'localhost', '::1')
-USER_AGENT = 'Kurpy'
 DOWNLOAD_TIMEOUT = 20.0
 PREVIEW_LINES = 12
+DIFF_LINES = 30
 
 
 @dataclass
@@ -54,37 +57,20 @@ async def _get_code() -> GetCodeResult:
         return GetCodeResult(error=t('modules.reply_or_code'))
     file_name = msg.document.file_name if msg.document else None
     if file_name and file_name.endswith('.py'):
-        data = await app.client.download_media(msg, in_memory=True)
-        return GetCodeResult(data.getvalue().decode(), file_name.removesuffix('.py'), do_eval=True)
+        data, error = await download_bytes(msg, int(config.number('core.max_module_kb') * 1024))
+        if error:
+            return GetCodeResult(error=error)
+        try:
+            code = data.decode()
+        except UnicodeDecodeError:
+            return GetCodeResult(error=t('common.file_invalid'))
+        return GetCodeResult(code, file_name.removesuffix('.py'), do_eval=True)
     message_data = parse_kurpy_message(msg)
     if message_data.is_kurpy_message:
-        return GetCodeResult(message_data.code, do_eval=not msg.outgoing)
+        return GetCodeResult(message_data.code, do_eval=not is_own_message(msg))
     if text := get_text(msg):
         return GetCodeResult(text, do_eval=True)
     return GetCodeResult(error=t('error.no_code_in_reply'))
-
-
-def _candidate_urls(source: str) -> list[str]:
-    source = source.strip()
-    if source.startswith(('http://', 'https://')):
-        parsed = urllib.parse.urlparse(source)
-        if parsed.scheme == 'http' and parsed.hostname not in LOOPBACK_HOSTS:
-            raise ValueError(source)
-        blob = BLOB_RGX.match(source)
-        if blob:
-            owner, repo, rest = blob.groups()
-            return [f'https://raw.githubusercontent.com/{owner}/{repo}/{rest}']
-        return [source]
-    match = REPO_RGX.match(source)
-    if not match:
-        raise ValueError(source)
-    owner, repo, path = match.groups()
-    if path:
-        return [RAW_URL.format(owner=owner, repo=repo, path=path)]
-    return [
-        RAW_URL.format(owner=owner, repo=repo, path=f'{repo}.py'),
-        RAW_URL.format(owner=owner, repo=repo, path='module.py'),
-    ]
 
 
 def _download(url: str) -> str:
@@ -118,13 +104,18 @@ def _preview(code: str) -> str:
     return shown
 
 
-def _name_from_url(url: str) -> str:
-    return PurePosixPath(urllib.parse.urlparse(url).path).stem
+def _diff(old: str, new: str) -> str:
+    old_lines = DOCSTRING_RGX.sub('', old).strip().splitlines()
+    new_lines = DOCSTRING_RGX.sub('', new).strip().splitlines()
+    lines = list(difflib.unified_diff(old_lines, new_lines, 'old', 'new', lineterm='', n=1))
+    shown = '\n'.join(lines[:DIFF_LINES])
+    if len(lines) > DIFF_LINES:
+        shown += '\n...'
+    return shown
 
 
 async def _store_remote(name: str, code: str, url: str) -> str:
     module = deserialize_module(code, name)
-    # The name the user confirmed wins over any name in the downloaded metadata.
     module.name = name
     module.extra['source'] = url
     module.extra['source_sha'] = _digest(code)
@@ -163,29 +154,39 @@ class ModulesObject:
         if not is_valid_name(name):
             return t('modules.name_invalid', name=repr(name))
 
-        if name in self and module.using_fallback_metadata:
-            module = self[name]
-            module.code = code
-        module.save()
+        async def proceed():
+            target = module
+            if name in self and target.using_fallback_metadata:
+                target = self[name]
+                target.code = code
+            target.save()
 
-        if do_eval:
-            await module.run()
+            if do_eval:
+                await target.run()
 
-        key = 'modules.added_and_run' if do_eval else 'modules.added'
-        return t(key, name=repr(module.name))
+            key = 'modules.added_and_run' if do_eval else 'modules.added'
+            return t(key, name=repr(target.name))
+
+        if name in self:
+            old = DOCSTRING_RGX.sub('', self[name].code).strip()
+            if old != DOCSTRING_RGX.sub('', code).strip():
+                pending = confirm.guard(t('confirm.replace_module', name=repr(name)), proceed)
+                if pending:
+                    return pending
+        return await proceed()
 
     async def install(self, source: str | None = None, name: str | None = None):
         if not source:
             return t('modules.install_usage')
         try:
-            urls = _candidate_urls(str(source))
+            urls = module_source.candidate_urls(str(source))
         except ValueError:
             return t('modules.install_invalid', source=repr(source))
         fetched = await _fetch_first(urls)
         if fetched is None:
             return t('modules.install_download_failed', source=repr(source))
         url, code = fetched
-        module_name = str(name) if name else _name_from_url(url)
+        module_name = str(name) if name else module_source.install_name(code, url, str(source))
         if not is_valid_name(module_name):
             return t('modules.name_invalid', name=repr(module_name))
 
@@ -217,24 +218,44 @@ class ModulesObject:
                 continue
             _, code = fetched
             if _digest(code) != module.extra.get('source_sha'):
-                changes.append((module.name, source, code))
+                changes.append((module.name, source, code, _diff(module.code, code)))
         if not changes:
             return t('modules.update_none')
 
         async def proceed():
-            for module_name, source, code in changes:
+            for module_name, source, code, _ in changes:
                 await _store_remote(module_name, code, source)
-            return t('modules.updated', names=', '.join(n for n, _, _ in changes))
+            return t('modules.updated', names=', '.join(c[0] for c in changes))
 
         pending = confirm.guard(
             t(
                 'confirm.update',
-                names=', '.join(f'{n} ({_digest(c)})' for n, _, c in changes),
+                names=', '.join(f'{n} ({_digest(c)})' for n, _, c, _ in changes),
+                diff='\n\n'.join(f'# {n}\n{d}' for n, _, _, d in changes),
             ),
             proceed,
             always=True,
         )
         return pending if pending else await proceed()
+
+    async def search(self, query: str | None = None) -> str:
+        try:
+            found = await asyncio.to_thread(module_search.fetch, query)
+        except (OSError, ValueError) as e:
+            return t('modules.search_failed', reason=e)
+        if not found:
+            return t('modules.search_empty')
+        items = '\n'.join(
+            t(
+                'modules.search_item',
+                index=index,
+                name=item.name,
+                stars=item.stars,
+                description=item.description or '-',
+            )
+            for index, item in enumerate(found, start=1)
+        )
+        return t('modules.search_list', items=items)
 
     async def share(self, name: str) -> str | None:
         message = app.ctx.msg

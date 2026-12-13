@@ -9,7 +9,6 @@ _handlers: list[Callable[[], None]] = []
 
 
 def register(handler: Callable[[], None]) -> None:
-    """Register a function that writes pending data to disk before Kurpy stops."""
     if handler not in _handlers:
         _handlers.append(handler)
 

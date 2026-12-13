@@ -24,9 +24,11 @@ class StarImportsTransformer(ast.NodeTransformer):
         if node.names[0].name == '*' and node.module and not node.level:
             try:
                 names = unwrap_star_import(node.module)
-                node.names = [ast.alias(name) for name in names]
             except ImportError:
-                pass
+                return node
+            if not names:
+                return ast.Pass()
+            node.names = [ast.alias(name) for name in names]
         return node
 
 

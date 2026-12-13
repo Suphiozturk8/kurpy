@@ -28,7 +28,7 @@ Sonra herhangi bir sohbette `help()` yaz.
 
 ## Uyarı
 
-Kurpy kodu, onu başlatan kullanıcının yetkileriyle çalıştırır; `data/` klasörü Telegram oturumunu tutar. Gizli tut. Ayrıntılar [dokümantasyonda](https://KULLANICI.github.io/kurpy/).
+Kurpy kodu, onu başlatan kullanıcının yetkileriyle çalıştırır; `data/` klasörü Telegram oturumunu tutar. Gizli tut. Ayrıntılar [dokümantasyonda](https://suphiozturk8.github.io/kurpy/).
 
 ## Lisans
 

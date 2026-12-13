@@ -33,7 +33,7 @@ class _TransformerStore[TF]:
     def __len__(self):
         return len(self._names)
 
-    def __getitem__(self, item: str | int) -> tuple[str, TF]:
+    def __getitem__(self, item: str | int) -> TF | tuple[str, TF]:
         if isinstance(item, int):
             return self._names[item], self._by_name[self._names[item]]
         elif isinstance(item, str):
@@ -55,8 +55,7 @@ class _TransformerStore[TF]:
             raise TypeError(t('error.transformer_syntax'))
 
     def add(self, name: str, func: TF):
-        self._names.append(name)
-        self._by_name[name] = func
+        self[name] = func
 
     def append(self, val: tuple[str, TF]):
         return self.add(*val)

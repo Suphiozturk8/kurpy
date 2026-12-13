@@ -1,7 +1,9 @@
-from pyrogram import enums, raw, types
+from pyrogram import enums, errors, raw, types
 
 from kurpy import app
+from kurpy.api.flood import with_flood_wait
 from kurpy.api.utils import Utf16CodepointsWrapper
+from kurpy.i18n import t
 
 NO_LINK_PREVIEW = types.LinkPreviewOptions(is_disabled=True)
 
@@ -42,6 +44,16 @@ async def get_reply_message(message: types.Message) -> types.Message | None:
     return replied
 
 
+async def download_bytes(message: types.Message, limit: int = 0) -> tuple[bytes | None, str | None]:
+    if limit and (message.document.file_size or 0) > limit:
+        return None, t('common.file_too_large')
+    try:
+        data = await app.client.download_media(message, in_memory=True)
+    except (errors.RPCError, OSError):
+        return None, t('common.download_failed')
+    return data.getvalue(), None
+
+
 def extract_code(message: types.Message, pre_language: str) -> str | None:
     text = Utf16CodepointsWrapper(get_text(message))
     entities = [
@@ -65,17 +77,19 @@ async def edit_text(
         entity._client = client
         raw_entities.append(await entity.write())
 
-    result = await client.invoke(
-        raw.functions.messages.EditMessage(
-            peer=await client.resolve_peer(message.chat.id),
-            id=message.id,
-            message=text,
-            entities=raw_entities or None,
-            no_webpage=True,
+    async def call():
+        return await client.invoke(
+            raw.functions.messages.EditMessage(
+                peer=await client.resolve_peer(message.chat.id),
+                id=message.id,
+                message=text,
+                entities=raw_entities or None,
+                no_webpage=True,
+            )
         )
-    )
 
-    # Short update types carry no list of updates; keep the old message then.
+    result = await with_flood_wait(call)
+
     for update in getattr(result, 'updates', ()):
         if isinstance(
             update,
@@ -90,6 +104,18 @@ async def edit_text(
     return message
 
 
+async def edit_html(message: types.Message, text: str) -> types.Message:
+    return await with_flood_wait(
+        lambda: app.client.edit_message_text(
+            message.chat.id,
+            message.id,
+            text,
+            parse_mode=enums.ParseMode.HTML,
+            link_preview_options=NO_LINK_PREVIEW,
+        )
+    )
+
+
 async def respond(
     message: types.Message,
     text: str,
@@ -97,13 +123,15 @@ async def respond(
     entities: list[types.MessageEntity] | None = None,
     parse_mode: enums.ParseMode | None = None,
 ) -> types.Message:
-    return await app.client.send_message(
-        message.chat.id,
-        text,
-        parse_mode=parse_mode,
-        entities=entities,
-        message_thread_id=message.message_thread_id,
-        link_preview_options=NO_LINK_PREVIEW,
+    return await with_flood_wait(
+        lambda: app.client.send_message(
+            message.chat.id,
+            text,
+            parse_mode=parse_mode,
+            entities=entities,
+            message_thread_id=message.message_thread_id,
+            link_preview_options=NO_LINK_PREVIEW,
+        )
     )
 
 
@@ -113,7 +141,9 @@ __all__ = [
     'get_entities',
     'get_text_limit',
     'get_reply_message',
+    'download_bytes',
     'extract_code',
     'edit_text',
+    'edit_html',
     'respond',
 ]

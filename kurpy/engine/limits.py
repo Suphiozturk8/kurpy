@@ -13,7 +13,6 @@ CHECK_INTERVAL = 0.5
 
 
 def eval_timeout() -> float | None:
-    """Return the configured evaluation time limit in seconds, or None for no limit."""
     return config.number('core.eval_timeout') or None
 
 
@@ -34,8 +33,6 @@ def current_rss_mb() -> float | None:
 
 
 class Watchdog:
-    """Cancel a task when the memory use of the whole Kurpy process exceeds a limit."""
-
     def __init__(self, task: asyncio.Task, limit_mb: float):
         self.task = task
         self.limit_mb = limit_mb

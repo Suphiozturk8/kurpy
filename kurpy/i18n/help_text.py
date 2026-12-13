@@ -6,6 +6,7 @@ import yaml
 from kurpy.i18n import CATALOGS, LOCALES_DIR, get_language, t
 
 OVERVIEW_HTML_LIMIT = 3600
+MAX_SEARCH_RESULTS = 12
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,23 @@ def resolve(topic: str) -> tuple[str, object] | None:
     return None
 
 
+def search(term: str) -> list[Entry]:
+    words = term.lower().split()
+    if not words:
+        return []
+    found: list[tuple[int, int, Entry]] = []
+    for category in categories():
+        for entry in category.entries:
+            parts = [entry.name, entry.usage, entry.description]
+            parts.extend(f'{p.name} {p.description}' for p in entry.parameters)
+            if not all(word in ' '.join(parts).lower() for word in words):
+                continue
+            by_name = all(word in entry.name.lower() for word in words)
+            found.append((0 if by_name else 1, len(found), entry))
+    found.sort(key=lambda item: item[:2])
+    return [entry for _, _, entry in found[:MAX_SEARCH_RESULTS]]
+
+
 def _bold(text: str) -> str:
     return f'<b>{html.escape(text)}</b>'
 
@@ -214,6 +232,14 @@ def group_html(entries: list[Entry]) -> str:
 
 def entry_html(entry: Entry) -> str:
     return '\n'.join(_entry_html(entry))
+
+
+def search_html(topic: str, entries: list[Entry]) -> str:
+    lines = [_bold(t('help.search_title', topic=topic))]
+    lines.extend(_summary_line(entry) for entry in entries)
+    lines.append('')
+    lines.append(t('help.group_hint', example=_code('help("topic")')))
+    return '\n'.join(lines)
 
 
 def not_found_html(topic: str) -> str:

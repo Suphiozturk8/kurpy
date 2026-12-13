@@ -1,4 +1,5 @@
 import sys
+import time
 import traceback
 
 from kurpy.i18n import t
@@ -7,7 +8,24 @@ from kurpy.system.utils import FILENAME_PREFIX
 
 INTERNAL_PREFIXES = (str(PACKAGE_DIR), f'{FILENAME_PREFIX}builtin_module/')
 
+TRUE_WORDS = ('true', 'yes', 'on', 'evet', 'ac', 'aç', 'acik', 'açık')
+FALSE_WORDS = ('false', 'no', 'off', 'hayir', 'hayır', 'kapat', 'kapali', 'kapalı')
+
 last_traceback: dict[str, str | None] = {'full': None}
+STARTED_AT = time.monotonic()
+
+PACKAGE_NAMES = {
+    'cv2': 'opencv-python',
+    'PIL': 'pillow',
+    'yaml': 'pyyaml',
+    'bs4': 'beautifulsoup4',
+    'sklearn': 'scikit-learn',
+    'dateutil': 'python-dateutil',
+    'dotenv': 'python-dotenv',
+    'Crypto': 'pycryptodome',
+    'serial': 'pyserial',
+    'attr': 'attrs',
+}
 
 
 def _is_internal(frame: traceback.FrameSummary) -> bool:
@@ -26,7 +44,7 @@ def _strip_internal(te: traceback.TracebackException) -> None:
 def _hint(exc_value: BaseException) -> str:
     if isinstance(exc_value, ModuleNotFoundError) and exc_value.name:
         package = exc_value.name.split('.')[0]
-        return t('hint.module_missing', name=package)
+        return t('hint.module_missing', name=PACKAGE_NAMES.get(package, package))
     return ''
 
 
@@ -56,3 +74,23 @@ def format_duration(seconds: float) -> str:
         return t('duration.seconds', value=f'{seconds:.3f}')
     minutes, rest = divmod(seconds, 60)
     return t('duration.minutes', minutes=int(minutes), seconds=f'{rest:.1f}')
+
+
+def uptime() -> str:
+    minutes = int(time.monotonic() - STARTED_AT) // 60
+    return t('sysinfo.uptime_value', hours=minutes // 60, minutes=minutes % 60)
+
+
+def join_parts(*parts: str | None) -> str:
+    return '\n'.join(part.rstrip() for part in parts if part and part.strip())
+
+
+SIZE_UNITS = ('B', 'KB', 'MB', 'GB')
+
+
+def format_size(size: float) -> str:
+    for unit in SIZE_UNITS[:-1]:
+        if size < 1024:
+            return f'{size:.0f} {unit}' if unit == 'B' else f'{size:.1f} {unit}'
+        size /= 1024
+    return f'{size:.1f} {SIZE_UNITS[-1]}'

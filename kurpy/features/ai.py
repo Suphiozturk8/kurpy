@@ -5,112 +5,141 @@ priority: 870
 """
 
 import asyncio
-import json
 import os
+import threading
 import urllib.error
-import urllib.request
-from dataclasses import dataclass
 
+import kurpy.api
 from kurpy import app
-from kurpy.api import config, get_reply_message, get_text
+from kurpy.api import config, confirm, get_reply_message, get_text
+from kurpy.api.code_tools import run_code
 from kurpy.api.config import DEFAULTS
+from kurpy.engine import ai_client
+from kurpy.engine.ai_client import Provider
+from kurpy.engine.eval_message import OUTPUT_FILE_THRESHOLD
 from kurpy.engine.utils import last_traceback
 from kurpy.i18n import t
 from kurpy.storage import history as history_store
 from kurpy.storage import secrets as secret_store
 
-ANTHROPIC_URL = 'https://api.anthropic.com'
-ANTHROPIC_VERSION = '2023-06-01'
-OPENAI_URL = 'https://api.openai.com/v1'
-KEY_NAMES = {'anthropic': 'ANTHROPIC_API_KEY', 'openai': 'OPENAI_API_KEY'}
-REQUEST_TIMEOUT = 90.0
+NO_CHAT = 0
+CODE_PREVIEW = 1500
+CONFIRM_ROOM = 200
 
-
-@dataclass(frozen=True)
-class Provider:
-    name: str
-    model: str
-    base_url: str
-    max_tokens: int
-
-    @property
-    def key_name(self) -> str:
-        return KEY_NAMES.get(self.name, KEY_NAMES['openai'])
+_memory: dict[int, list[tuple[str, str]]] = {}
 
 
 def _provider() -> Provider:
     name = str(config.get('ai.provider') or DEFAULTS['ai.provider']).lower()
-    base = str(config.get('ai.base_url') or '')
-    if not base:
-        base = ANTHROPIC_URL if name == 'anthropic' else OPENAI_URL
+    model = config.get('ai.model')
+    if not model and name == 'anthropic':
+        model = DEFAULTS['ai.model']
+    base = str(config.get('ai.base_url') or '') or ai_client.BASE_URLS.get(
+        name, ai_client.BASE_URLS['openai']
+    )
     return Provider(
         name=name,
-        model=str(config.get('ai.model') or DEFAULTS['ai.model']),
+        model=str(model) if model else None,
         base_url=base.rstrip('/'),
         max_tokens=int(config.number('ai.max_tokens')) or DEFAULTS['ai.max_tokens'],
     )
 
 
 def _api_key(provider: Provider) -> str | None:
-    return secret_store.get(provider.key_name) or os.environ.get(provider.key_name)
+    name = provider.key_name
+    if name is None:
+        return ''
+    return secret_store.get(name) or os.environ.get(name) or None
 
 
-def _post(url: str, headers: dict, payload: dict) -> dict:
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode('utf-8'),
-        headers={'Content-Type': 'application/json', **headers},
-        method='POST',
-    )
-    with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as reply:
-        return json.loads(reply.read().decode('utf-8'))
+def _chat_id() -> int:
+    message = app.ctx.msg
+    return message.chat.id if message else NO_CHAT
 
 
-def _complete_sync(provider: Provider, key: str, system: str, prompt: str) -> str:
-    if provider.name == 'anthropic':
-        data = _post(
-            f'{provider.base_url}/v1/messages',
-            {'x-api-key': key, 'anthropic-version': ANTHROPIC_VERSION},
-            {
-                'model': provider.model,
-                'max_tokens': provider.max_tokens,
-                'system': system,
-                'messages': [{'role': 'user', 'content': prompt}],
-            },
-        )
-        blocks = data.get('content') or []
-        return ''.join(b.get('text', '') for b in blocks if b.get('type') == 'text')
-    data = _post(
-        f'{provider.base_url}/chat/completions',
-        {'Authorization': f'Bearer {key}'},
-        {
-            'model': provider.model,
-            'max_tokens': provider.max_tokens,
-            'messages': [
-                {'role': 'system', 'content': system},
-                {'role': 'user', 'content': prompt},
-            ],
-        },
-    )
-    return data['choices'][0]['message']['content']
+def _history(chat: int) -> list[dict]:
+    limit = int(config.number('ai.memory'))
+    if not limit:
+        return []
+    messages = []
+    for question, answer in _memory.get(chat, [])[-limit:]:
+        messages.append({'role': 'user', 'content': question})
+        messages.append({'role': 'assistant', 'content': answer})
+    return messages
 
 
-async def _complete(prompt: str) -> str:
-    provider = _provider()
-    key = _api_key(provider)
-    if not key:
-        return t('ai.no_key', name=provider.key_name)
-    prompt = secret_store.redact(prompt)
+def _remember(chat: int, question: str, answer: str) -> None:
+    limit = int(config.number('ai.memory'))
+    if not limit:
+        _memory.pop(chat, None)
+        return
+    _memory.setdefault(chat, []).append((question, answer))
+    del _memory[chat][:-limit]
+
+
+async def _stream(provider: Provider, key: str, messages: list[dict]) -> str:
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue = asyncio.Queue()
+    stop = threading.Event()
+
+    def worker() -> None:
+        try:
+            for piece in ai_client.stream(provider, key, t('ai.system'), messages):
+                if stop.is_set():
+                    return
+                loop.call_soon_threadsafe(queue.put_nowait, piece)
+            loop.call_soon_threadsafe(queue.put_nowait, None)
+        except Exception as error:
+            loop.call_soon_threadsafe(queue.put_nowait, error)
+
+    task = asyncio.create_task(asyncio.to_thread(worker))
+    parts: list[str] = []
     try:
-        answer = await asyncio.to_thread(_complete_sync, provider, key, t('ai.system'), prompt)
-    except urllib.error.HTTPError as e:
-        details = e.read().decode('utf-8', errors='replace')[:300]
-        return t('ai.http_error', status=e.code, details=details)
-    except (urllib.error.URLError, OSError) as e:
-        return t('ai.network_error', reason=e)
-    except (KeyError, IndexError, TypeError, ValueError):
-        return t('ai.bad_response')
-    return answer.strip() or t('ai.empty_answer')
+        while (item := await queue.get()) is not None:
+            if isinstance(item, Exception):
+                raise item
+            parts.append(item)
+            print(item, end='')
+    finally:
+        stop.set()
+        if task.done():
+            await task
+    return ''.join(parts)
+
+
+def _failure(error: Exception) -> str:
+    if isinstance(error, urllib.error.HTTPError):
+        details = error.read().decode('utf-8', errors='replace')[:300]
+        return t('ai.http_error', status=error.code, details=details)
+    if isinstance(error, OSError):
+        return t('ai.network_error', reason=getattr(error, 'reason', None) or error)
+    return t('ai.bad_response')
+
+
+async def _complete(prompt: str, chat: int = NO_CHAT, *, allow_stream: bool = True):
+    provider = _provider()
+    if provider.model is None:
+        return t('ai.model_needed', provider=provider.name), ''
+    key = _api_key(provider)
+    if key is None:
+        return t('ai.no_key', name=provider.key_name), ''
+    prompt = secret_store.redact(prompt)
+    messages = [*_history(chat), {'role': 'user', 'content': prompt}]
+    try:
+        if allow_stream and config.flag('ai.stream'):
+            answer = await _stream(provider, key, messages)
+        else:
+            answer = await asyncio.to_thread(
+                ai_client.complete, provider, key, t('ai.system'), messages
+            )
+    except (urllib.error.URLError, OSError, KeyError, IndexError, TypeError, ValueError) as e:
+        return _failure(e), ''
+    answer = answer.strip()
+    if not answer:
+        return t('ai.empty_answer'), ''
+    _remember(chat, prompt, answer)
+    streamed = allow_stream and config.flag('ai.stream')
+    return (None if streamed else answer), answer
 
 
 def _clip(text: str) -> str:
@@ -118,23 +147,71 @@ def _clip(text: str) -> str:
     return text[:limit] if limit else text
 
 
-async def ask(question=None):
-    message = app.ctx.msg
-    replied = await get_reply_message(message) if message else None
-    context = _clip(get_text(replied)) if replied else ''
-    if not question and not context:
-        return t('ai.usage')
-    prompt = t('ai.context_prompt', context=context) + '\n\n' if context else ''
-    prompt += str(question) if question else t('ai.default_question')
-    return await _complete(prompt)
+class AskObject:
+    async def __call__(self, question=None):
+        message = app.ctx.msg
+        replied = await get_reply_message(message) if message else None
+        context = _clip(get_text(replied)) if replied else ''
+        if not question and not context:
+            return t('ai.usage')
+        prompt = t('ai.context_prompt', context=context) + '\n\n' if context else ''
+        prompt += str(question) if question else t('ai.default_question')
+        shown, _ = await _complete(prompt, _chat_id())
+        return shown
+
+    def reset(self) -> str:
+        _memory.pop(_chat_id(), None)
+        return t('ai.memory_cleared')
+
+    async def models(self) -> str:
+        provider = _provider()
+        key = _api_key(provider)
+        if key is None:
+            return t('ai.no_key', name=provider.key_name)
+        try:
+            names = await asyncio.to_thread(ai_client.models, provider, key)
+        except (urllib.error.URLError, OSError, KeyError, IndexError, TypeError, ValueError) as e:
+            return _failure(e)
+        if not names:
+            return t('ai.models_none', provider=provider.name)
+        items = '\n'.join(
+            f'{name}{t("ai.models_current") if name == provider.model else ""}' for name in names
+        )
+        return t('ai.models_list', provider=provider.name, items=items)
 
 
-async def fix():
+async def fix(apply: bool = False):
     full = last_traceback['full']
     failed = next((e for e in history_store.entries() if not e['ok']), None)
     if not full or failed is None:
         return t('ai.nothing_to_fix')
-    return await _complete(t('ai.fix_prompt', code=failed['code'], error=full))
+    if apply and app.ctx.msg is None:
+        return t('error.message_only')
+    prompt = t('ai.fix_prompt', code=failed['code'], error=full)
+    if apply:
+        prompt += '\n\n' + t('ai.fix_apply_hint')
+    shown, answer = await _complete(prompt, allow_stream=not apply)
+    if not apply or not answer:
+        return shown
+    code = ai_client.extract_code(answer)
+    if code is None:
+        return f'{shown}\n\n{t("ai.fix_no_code")}'
+
+    async def proceed():
+        token = confirm.confirmed.set(False)
+        try:
+            return await run_code(code, app.ctx.msg)
+        finally:
+            confirm.confirmed.reset(token)
+
+    visible = len(shown) + CONFIRM_ROOM <= OUTPUT_FILE_THRESHOLD
+    question = (
+        t('ai.fix_confirm_short') if visible else t('ai.fix_confirm', code=code[:CODE_PREVIEW])
+    )
+    pending = confirm.guard(question, proceed, always=True)
+    return f'{shown}\n\n{pending}' if pending else await proceed()
 
 
-__all__ = ['ask', 'fix']
+kurpy.api.variables['ask'] = AskObject()
+
+__all__ = ['fix']

@@ -92,9 +92,16 @@ class PipObject:
             )
             lines = [f'{name}=={version}' for name, version in entries]
         else:
-            result = await run_exec(
-                [workspace.python(), '-m', 'pip', 'list', '--format=freeze'], LIST_TIMEOUT
-            )
+            try:
+                result = await run_exec(
+                    [workspace.python(), '-m', 'pip', 'list', '--format=freeze'], LIST_TIMEOUT
+                )
+            except OSError as e:
+                return t('pip.start_failed', reason=e)
+            if result.timed_out:
+                return t('pip.timeout', seconds=f'{LIST_TIMEOUT:g}')
+            if result.code:
+                return t('pip.failed', details=_tail(result.output))
             lines = result.output.splitlines()
         if query:
             lines = [line for line in lines if str(query).lower() in line.lower()]

@@ -17,7 +17,6 @@ def output_limit() -> int:
 
 
 def shell_timeout(timeout: float | None = None) -> float:
-    """Return the given time limit, or the configured one (0 means the default)."""
     return float(timeout or config.number('core.shell_timeout') or DEFAULTS['core.shell_timeout'])
 
 
@@ -68,7 +67,6 @@ class ProcResult:
     truncated: bool = False
 
     def describe(self, timeout: float) -> str:
-        """Format the result for the user: output, cut note and exit code."""
         if self.timed_out:
             return t('sh.timeout', seconds=f'{timeout:g}')
         parts = [self.output or t('sh.no_output')]

@@ -9,6 +9,7 @@ from io import BytesIO
 from pyrogram import filters
 from pyrogram.types import Message
 
+from kurpy import app
 from kurpy.i18n import t
 from kurpy.system.directories import REPO_ROOT
 from kurpy.system.utils import run_cmd
@@ -42,8 +43,8 @@ def get_running_version() -> str:
 def get_user():
     try:
         return getpass.getuser()
-    except KeyError:
-        return str(os.getuid())
+    except (KeyError, OSError):
+        return str(os.getuid()) if hasattr(os, 'getuid') else 'unknown'
 
 
 def get_hostname():
@@ -57,9 +58,19 @@ async def try_await(func, *args, **kwargs):
     return res
 
 
+def is_own_message(message: Message) -> bool:
+    sender = getattr(message, 'from_user', None)
+    return bool(message.outgoing or (sender is not None and sender.is_self))
+
+
+def is_saved_messages(message: Message) -> bool:
+    my_id = getattr(getattr(app.client, 'me', None), 'id', None)
+    return my_id is not None and message.chat.id == my_id
+
+
 def outgoing_messages_filter(message: Message) -> bool:
     return bool(
-        message.outgoing
+        is_own_message(message)
         and not message.forward_origin
         and not message.via_bot
         and not message.service

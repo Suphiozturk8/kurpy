@@ -8,7 +8,6 @@ SNIPPETS_DIR = DATA_DIR / 'snippets'
 
 
 def _path(name: str) -> Path | None:
-    """Return the snippet file, or None if the name could leave the snippets folder."""
     return SNIPPETS_DIR / f'{name}.py' if is_valid_name(name) else None
 
 

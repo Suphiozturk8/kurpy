@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 def get_module_filename(name: str | Path) -> Path:
-    """Return the file of a user module. Raises ValueError for an unsafe name."""
     stem = str(name).removesuffix('.py')
     if not is_valid_name(stem):
         raise ValueError(t('modules.name_invalid', name=repr(stem)))
@@ -93,7 +92,7 @@ MODULE_TEMPLATE = '''
 
 
 def serialize_module(module: Union['Module', dict]) -> str:
-    module_dict = dataclasses.asdict(module) if isinstance(module, Module) else module
+    module_dict = dataclasses.asdict(module) if isinstance(module, Module) else dict(module)
     module_dict.pop('using_fallback_metadata', None)
     module_code = DOCSTRING_RGX.sub('', module_dict.pop('code')).strip()
     module_dict.update(module_dict.get('extra', {}))

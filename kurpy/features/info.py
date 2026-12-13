@@ -14,7 +14,7 @@ def _name(user) -> str:
 
 
 def _chat_lines(chat) -> list[str]:
-    none = t('info.none')
+    none = t('common.none')
     title = getattr(chat, 'title', None) or _name(chat) or none
     username = getattr(chat, 'username', None)
     lines = [
@@ -40,7 +40,7 @@ async def info(target=None):
     if message is None:
         return t('error.message_only')
     source = await get_reply_message(message) or message
-    none = t('info.none')
+    none = t('common.none')
 
     lines = [
         t('info.message', id=source.id),

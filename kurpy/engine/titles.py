@@ -5,12 +5,11 @@ from kurpy.api.messages import get_entities, get_text
 from kurpy.api.utils import Utf16CodepointsWrapper
 from kurpy.i18n import all_variants
 
-TITLE_KEYS = ('title.result', 'title.running', 'title.error')
+TITLE_KEYS = ('title.result', 'title.running', 'title.error', 'title.done')
 TITLE_TEXTS = {text for key in TITLE_KEYS for text in all_variants(key)}
 
 
 def get_title_entity(message: Message) -> MessageEntity | None:
-    """Find the bold Result/Running/Error title that Kurpy puts under the code block."""
     text = Utf16CodepointsWrapper(get_text(message))
     entities = get_entities(message)
     for entity in entities:

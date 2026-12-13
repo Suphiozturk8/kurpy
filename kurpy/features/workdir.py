@@ -75,13 +75,16 @@ class VenvObject(CallableModule):
 
     async def new(self, path):
         target = workspace.resolve(path).resolve()
-        if target.exists() and any(target.iterdir()):
+        if target.is_file() or (target.is_dir() and any(target.iterdir())):
             return t('venv.exists', path=target)
-        result = await run_exec(
-            [sys.executable, '-m', 'venv', str(target)],
-            VENV_TIMEOUT,
-            cwd=workspace.directory(),
-        )
+        try:
+            result = await run_exec(
+                [sys.executable, '-m', 'venv', str(target)],
+                VENV_TIMEOUT,
+                cwd=workspace.directory(),
+            )
+        except OSError as e:
+            return t('sh.start_failed', reason=e)
         if result.code or result.timed_out:
             return t('venv.create_failed', details=result.output[-500:])
         workspace.venv = target

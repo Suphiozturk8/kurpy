@@ -7,13 +7,12 @@ priority: 620
 import os
 import platform
 import shutil
-import time
 
 from kurpy.api import get_running_version
-from kurpy.system.directories import PROJECT_ROOT
+from kurpy.engine.utils import uptime
 from kurpy.i18n import t
+from kurpy.system.directories import PROJECT_ROOT
 
-STARTED_AT = time.monotonic()
 GIB = 1024**3
 
 
@@ -40,11 +39,6 @@ def _disk() -> str:
     return f'{usage.used / GIB:.1f} / {usage.total / GIB:.1f} GB'
 
 
-def _uptime() -> str:
-    minutes = int(time.monotonic() - STARTED_AT) // 60
-    return t('sysinfo.uptime_value', hours=minutes // 60, minutes=minutes % 60)
-
-
 def sysinfo():
     return t(
         'sysinfo.text',
@@ -54,7 +48,7 @@ def sysinfo():
         cpus=os.cpu_count() or t('sysinfo.unknown'),
         memory=_memory(),
         disk=_disk(),
-        uptime=_uptime(),
+        uptime=uptime(),
     )
 
 

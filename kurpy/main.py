@@ -13,6 +13,7 @@ from pyrogram import Client, enums, errors
 from kurpy import app
 from kurpy.api import config
 from kurpy.api.config import DEFAULTS
+from kurpy.engine.autodelete import autodeleter
 from kurpy.engine.handlers import add_handlers
 from kurpy.engine.modules import run_modules
 from kurpy.engine.scheduler import scheduler
@@ -27,9 +28,11 @@ from kurpy.system.directories import (
     SESSION_NAME,
     WORKDIR,
     create_data_dirs,
+    restrict_permissions,
 )
 from kurpy.system.flush import flush_pending
 from kurpy.system.logs import configure_logging
+from kurpy.system.utils import run_cmd
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ API_ERRORS = (errors.ApiIdInvalid, errors.ApiIdPublishedFlood)
 
 
 class SetupError(Exception):
-    """A startup problem with a message that tells the user how to fix it."""
+    pass
 
 
 async def ainput(prompt: str, password: bool = False) -> str:
@@ -59,10 +62,6 @@ def get_api_hash() -> str | None:
     return os.getenv('KURPY_API_HASH') or config.get('core.api_hash')
 
 
-def _read_output(args: list[str]) -> str:
-    return subprocess.check_output(args, stderr=subprocess.DEVNULL).decode().strip()
-
-
 def detect_device_model() -> str | None:
     try:
         if sys.platform == 'linux':
@@ -71,9 +70,9 @@ def detect_device_model() -> str | None:
                 with open(path) as f:
                     return f.read().strip()
         elif sys.platform == 'darwin':
-            return _read_output(['sysctl', '-n', 'hw.model'])
+            return run_cmd(['sysctl', '-n', 'hw.model'])
         elif sys.platform == 'win32':
-            output = _read_output(
+            output = run_cmd(
                 [
                     'powershell',
                     '-NoProfile',
@@ -162,7 +161,6 @@ def configure_language() -> None:
 
 
 async def ask_phone_code(client: Client, phone_number: str) -> tuple[str, str]:
-    """Send the login code and return (phone number, phone code hash)."""
     while True:
         try:
             sent_code = await client.send_phone_number_code(phone_number)
@@ -269,7 +267,6 @@ async def ensure_logged_in() -> None:
 
 
 def explain_failure(error: Exception) -> str | None:
-    """Return a user-facing reason for a known startup failure, or None if unexpected."""
     if isinstance(error, SetupError):
         return str(error)
     if isinstance(error, API_ERRORS):
@@ -278,7 +275,6 @@ def explain_failure(error: Exception) -> str | None:
         return t('failure.session_invalid', path=SESSION_FILE)
     if isinstance(error, EOFError):
         return t('failure.no_terminal')
-    # Socket and proxy errors carry no file name; file system errors do.
     if isinstance(error, OSError) and error.filename is None:
         return t('failure.network')
     return None
@@ -306,6 +302,7 @@ async def run() -> None:
     configure_log_level()
 
     await ensure_logged_in()
+    restrict_permissions(DATA_DIR)
 
     logger.info(t('log.starting'))
     app.client = create_client()
@@ -320,6 +317,7 @@ async def run() -> None:
         logger.info(t('log.stopping'))
         await scheduler.stop()
         await trigger_manager.stop()
+        await autodeleter.stop()
         await app.client.stop()
         flush_pending()
         clean_pycache()

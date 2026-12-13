@@ -12,6 +12,7 @@ DEFAULTS: dict[str, JSON] = {
     'core.eval_timeout': 0,
     'core.shell_timeout': 60,
     'core.mask_phone': True,
+    'core.mask_saved_messages': False,
     'core.pretty_output': True,
     'core.confirm_dangerous': True,
     'core.max_output_kb': 1024,
@@ -20,11 +21,19 @@ DEFAULTS: dict[str, JSON] = {
     'core.max_memory_mb': 0,
     'core.persist_vars': False,
     'core.disabled_modules': [],
+    'core.failure_digest_hours': 0,
+    'core.log_chat': '',
+    'core.flood_max_wait': 60,
+    'core.timezone': '',
+    'core.help_auto_delete': True,
+    'core.help_delete_after': 60,
     'ai.provider': 'anthropic',
     'ai.model': 'claude-sonnet-5-5',
     'ai.base_url': '',
     'ai.max_tokens': 1500,
     'ai.max_context': 6000,
+    'ai.memory': 0,
+    'ai.stream': False,
 }
 
 
@@ -38,7 +47,6 @@ class Config:
         return dot_get(self.__data, key or '', default)
 
     def number(self, key: str, default: float | None = None) -> float:
-        """Return a non-negative number, or the default when unset or invalid."""
         value = self.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             return DEFAULTS[key] if default is None else default
@@ -69,7 +77,6 @@ class Config:
         self.save()
 
     def load(self):
-        """Read config.yml. Raises yaml.YAMLError or ValueError if it is invalid."""
         try:
             with open(CONFIG_FILE, encoding='utf-8') as file:
                 data = yaml.safe_load(file)

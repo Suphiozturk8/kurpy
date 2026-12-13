@@ -3,13 +3,19 @@ import logging
 from collections.abc import Awaitable, Callable
 
 from pyrogram import enums, filters
-from pyrogram.handlers import EditedMessageHandler, MessageHandler
+from pyrogram.handlers import (
+    ChatMemberUpdatedHandler,
+    DeletedMessagesHandler,
+    EditedMessageHandler,
+    MessageHandler,
+)
 from pyrogram.types import Message
 
 import kurpy.api
 from kurpy import app
 from kurpy.engine import reactions_fix
 from kurpy.engine import message_design
+from kurpy.engine.away import away
 from kurpy.engine.eval_message import eval_message, running_messages
 from kurpy.api.messages import get_text
 from kurpy.api.parse_code import parse_code
@@ -92,8 +98,52 @@ async def on_message_edited(_, message: Message) -> None:
 async def on_incoming_message(_, message: Message) -> None:
     if message.chat is None:
         return
+    for user in message.new_chat_members or []:
+        try:
+            await trigger_manager.dispatch_update(
+                'joined', message.chat, user, {'user': user, 'update': message}, user.id
+            )
+        except Exception:
+            logger.exception(t('log.trigger_dispatch_failed'))
+    try:
+        await away.handle(message)
+    except Exception:
+        logger.exception(t('log.away_failed'))
     try:
         await trigger_manager.dispatch(message)
+    except Exception:
+        logger.exception(t('log.trigger_dispatch_failed'))
+
+
+async def on_incoming_edited(_, message: Message) -> None:
+    if message.chat is None:
+        return
+    try:
+        await trigger_manager.dispatch(message, 'edited')
+    except Exception:
+        logger.exception(t('log.trigger_dispatch_failed'))
+
+
+async def on_deleted(_, messages) -> None:
+    for message in messages:
+        chat = getattr(message, 'chat', None)
+        if chat is None:
+            continue
+        try:
+            await trigger_manager.dispatch_update('deleted', chat, None, {'deleted_id': message.id})
+        except Exception:
+            logger.exception(t('log.trigger_dispatch_failed'))
+
+
+async def on_member_updated(_, update) -> None:
+    new = getattr(update, 'new_chat_member', None)
+    if new is None or getattr(update, 'old_chat_member', None) is not None:
+        return
+    user = getattr(new, 'user', None)
+    try:
+        await trigger_manager.dispatch_update(
+            'joined', update.chat, user, {'user': user, 'update': update}, getattr(user, 'id', None)
+        )
     except Exception:
         logger.exception(t('log.trigger_dispatch_failed'))
 
@@ -102,3 +152,6 @@ def add_handlers():
     app.client.add_handler(MessageHandler(on_new_message, outgoing_messages))
     app.client.add_handler(EditedMessageHandler(on_message_edited, outgoing_messages))
     app.client.add_handler(MessageHandler(on_incoming_message, filters.incoming), group=1)
+    app.client.add_handler(EditedMessageHandler(on_incoming_edited, filters.incoming), group=1)
+    app.client.add_handler(DeletedMessagesHandler(on_deleted), group=1)
+    app.client.add_handler(ChatMemberUpdatedHandler(on_member_updated), group=1)

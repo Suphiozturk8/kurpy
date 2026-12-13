@@ -83,7 +83,7 @@ def test_error_title_and_empty_result(captured_edit):
     run(message_design.edit_message(_message('x'), '1/0', None, traceback='ZeroDivisionError'))
     run(message_design.edit_message(_message('x'), 'x = 1', None))
     assert captured_edit[0][0] == '1/0\n\nError\nZeroDivisionError'
-    assert captured_edit[1][0] == 'x = 1\n\nResult\nNone'
+    assert captured_edit[1][0] == 'x = 1\n\nDone'
 
 
 def test_edited_message_is_recognised(captured_edit):

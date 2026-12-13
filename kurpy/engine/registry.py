@@ -3,9 +3,9 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from pyrogram import errors
 
-from kurpy import app
+from kurpy.engine import notify
+from kurpy.engine.digest import digest
 from kurpy.i18n import t
 from kurpy.storage.jsonstore import load_json, save_json
 
@@ -87,10 +87,13 @@ class PersistentRegistry[Item]:
         paused = item.failures >= MAX_FAILURES
         if paused:
             item.enabled = False
+        if not paused and digest.enabled:
+            digest.add(item.name, item.last_error)
+            return
         text = t(self._failed_key, name=item.name, error=item.last_error)
         if paused:
             text += '\n' + t(self._auto_paused_key, count=MAX_FAILURES)
         try:
-            await app.client.send_message('me', text)
-        except errors.RPCError:
+            await notify.send_message(text)
+        except Exception:
             logger.warning(t(self._notify_failed_key, name=item.name), exc_info=True)

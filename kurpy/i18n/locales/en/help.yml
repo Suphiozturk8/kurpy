@@ -66,14 +66,29 @@ categories:
     examples:
     - ping()
   - name: help
-    usage: help(topic)
-    description: Shows this help.
+    usage: help(topic, delete)
+    description: Shows this help. If the topic is not an exact name, the help is searched for it. Help messages delete themselves after a while (see help.timer).
     parameters:
     - name: topic
-      description: Category or command name
+      description: Category, command name or a word to search for
+    - name: delete
+      description: 'Seconds or a time such as "30s" before this message is deleted; False keeps it, True uses the default delay'
     examples:
     - help("modules")
-    - help("ping")
+    - help("purge")
+    - help("every", delete=120)
+  - name: help.timer
+    usage: help.timer(value)
+    description: Shows or changes the automatic deletion of help messages. A number or a time sets the delay; "on" and "off" turn it on and off.
+    parameters:
+    - name: value
+      description: 'Seconds or a time such as "30s", "2m" or "1h" (5 seconds to 1 day), or "on" / "off". Without a value it shows the current state'
+    - name: reset
+      description: reset=True restores the default state and delay
+    examples:
+    - help.timer()
+    - help.timer(30)
+    - help.timer("off")
   - name: run
     usage: run()
     description: Runs the code in the message you replied to.
@@ -92,6 +107,11 @@ categories:
     description: Downloads the latest version and restarts. Works only with a git installation.
     examples:
     - update()
+  - name: update.check
+    usage: update.check()
+    description: Checks whether a newer Kurpy version exists on GitHub. It only tells you; nothing is installed.
+    examples:
+    - update.check()
 - key: tools
   title: Tools
   summary: System, chat and file actions
@@ -112,6 +132,11 @@ categories:
     description: Shows system, Python, memory, disk and uptime information.
     examples:
     - sysinfo()
+  - name: status
+    usage: status()
+    description: 'Shows the state of Kurpy: version, connection, memory, jobs, triggers, away mode, pending deletions and the last error.'
+    examples:
+    - status()
   - name: info
     usage: info(target)
     description: Shows the IDs of the chat, the message and its sender. Reply to a message to inspect that one. With a target, shows that user or chat.
@@ -188,6 +213,14 @@ categories:
     - history()
     - history.run(2)
     - history.clear()
+  - name: history.search
+    usage: history.search(query)
+    description: Lists the history entries that contain a word. Run one with history.run(number).
+    parameters:
+    - name: query
+      description: Word to look for in the code
+    examples:
+    - history.search("sleep")
   - name: snippets
     usage: snippets()
     description: Lists saved snippets. Snippets run only when you call them.
@@ -195,7 +228,7 @@ categories:
     - snippets()
   - name: snippets.save
     usage: snippets.save(name, code)
-    description: Saves code as a snippet. Without code, the replied message is used.
+    description: 'Saves code as a snippet. Without code, the replied message is used. If the name already exists with different content, it asks you to confirm with yes() or no().'
     examples:
     - snippets.save("hello")
   - name: snippets.run
@@ -220,12 +253,12 @@ categories:
     - snippets.export("hello")
   - name: snippets.load
     usage: snippets.load()
-    description: Imports snippets from the .py or .zip file you reply to.
+    description: Imports snippets from the .py or .zip file you reply to. If a snippet with the same name already exists, it asks you to confirm with yes() or no().
     examples:
     - snippets.load()
   - name: settings
     usage: settings(key, value)
-    description: Shows or changes settings. API credentials cannot be changed.
+    description: Without arguments it lists all settings in groups with descriptions; empty values show as "empty" and changed ones also show their default. Also changes settings. API credentials cannot be changed. When ai.provider or core.help_auto_delete changes, its linked setting is asked next.
     parameters:
     - name: key
       description: Setting name, for example core.eval_timeout
@@ -239,7 +272,7 @@ categories:
     - settings("core.eval_timeout", reset=True)
   - name: settings.edit
     usage: settings.edit()
-    description: Lets you edit settings step by step with a numbered list.
+    description: Lets you edit settings with a numbered list split into groups. Type a number or a setting name; it runs in the result block, the block stays "Running" while you edit, your replies are deleted, and it completes with "Result" and the duration. The list returns after each change and q quits; it closes after 120 seconds without a reply. Linked settings are asked one after another.
     examples:
     - settings.edit()
   - name: log
@@ -250,14 +283,14 @@ categories:
     - log(50)
   - name: alias
     usage: alias()
-    description: 'Lists aliases. An alias is your own function: typing name() runs its code.'
+    description: 'Lists the alias names (alias.show(name) shows the code). An alias is your own function: typing name() runs its code.'
     examples:
     - alias()
     - alias.add("st", "sh('git status')")
     - st()
   - name: alias.add
     usage: alias.add(name, code)
-    description: Adds or updates an alias. Without code, the replied message is used. Arguments arrive in the args list inside the code.
+    description: 'Adds or updates an alias. Without code, the replied message is used. Arguments arrive in the args list inside the code. If the name already exists with different content, it asks you to confirm with yes() or no().'
     examples:
     - alias.add("hello", "print(args[0])")
     - hello("world")
@@ -273,12 +306,12 @@ categories:
     - alias.show("st")
   - name: every
     usage: every()
-    description: Lists scheduled jobs. Jobs carry on where they left off when Kurpy is stopped and started again.
+    description: Lists scheduled jobs. Jobs keep their schedule when Kurpy is stopped and started again, but a run that was due while Kurpy was off is skipped and you get a notice instead.
     examples:
     - every()
   - name: every.add
     usage: every.add(name, interval, code)
-    description: Adds a job that runs code at an interval or on a cron schedule. Without code the replied message is used. Its output is not shown; write code that sends a message. In the code, `chat` is the id of the chat the job was added in (`msg` does not exist in jobs).
+    description: 'Adds a job that runs code at an interval or on a cron schedule. Without code the replied message is used. Its output is not shown; write code that sends a message. In the code, `chat` is the id of the chat the job was added in (`msg` does not exist in jobs). If the name already exists with different content, it asks you to confirm with yes() or no().'
     parameters:
     - name: name
       description: Job name
@@ -314,11 +347,54 @@ categories:
     description: Runs a job once right now and shows its output. The schedule is not changed.
     examples:
     - every.run("hello")
+  - name: at
+    usage: at(when, code)
+    description: Runs code once at a given time and then forgets it. Without arguments it lists the waiting one-time jobs. Unlike every, nothing repeats. A job whose time passed while Kurpy was off is cancelled and you get a notice.
+    parameters:
+    - name: when
+      description: A delay such as "10m" or "2h", a clock time such as "09:30" (its next occurrence), "tomorrow 09:00" or a date such as "2026-12-31 18:00"
+    - name: code
+      description: Code to run; leave it out to use the message you reply to
+    examples:
+    - at("10m", "await client.send_message('me', 'reminder')")
+    - at("tomorrow 09:00")
+    - at()
+  - name: at.cancel
+    usage: at.cancel(name)
+    description: Cancels a waiting one-time job.
+    parameters:
+    - name: name
+      description: Name shown by at()
+    examples:
+    - at.cancel("at-1a2b3c")
+  - name: away.on
+    usage: away.on(text, duration, cooldown)
+    description: 'Turns on away mode: private messages get your text as a reply, once per person and cooldown. It never answers groups, bots or yourself.'
+    parameters:
+    - name: text
+      description: The reply to send
+    - name: duration
+      description: How long away mode stays on, such as "2h"; leave it out to keep it on until away.off()
+    - name: cooldown
+      description: 'Time before the same person gets the reply again (default: 1h)'
+    examples:
+    - away.on("I am away, back later", "2h")
+  - name: away.off
+    usage: away.off()
+    description: Turns away mode off. away() shows its state.
+    examples:
+    - away.off()
+    - away()
   - name: backup
     usage: backup()
-    description: Zips settings, modules and snippets and sends them to your Saved Messages. The session file is not included.
+    description: Zips settings, modules and snippets and sends them to your Saved Messages, or to the log chat if one is set. The session file is not included.
     examples:
     - backup()
+  - name: restore
+    usage: restore()
+    description: Restores settings, modules and snippets from the backup .zip you reply to, after you confirm with yes(). Your API credentials, session and secrets are kept. Restart Kurpy afterwards.
+    examples:
+    - restore()
 - key: modules
   title: Modules
   summary: Persistent code that runs at every startup
@@ -330,7 +406,7 @@ categories:
     - modules()
   - name: modules.add
     usage: modules.add(name, code)
-    description: Saves code as a module. Without code, the replied message is used.
+    description: 'Saves code as a module. Without code, the replied message is used. If the name already exists with different content, it asks you to confirm with yes() or no().'
     parameters:
     - name: name
       description: Module name
@@ -353,14 +429,23 @@ categories:
     - modules.share("hello")
   - name: modules.install
     usage: modules.install(source)
-    description: Installs a module from a GitHub repo (user/repo) or a .py address. A code preview is shown; confirm with yes().
+    description: Installs a module from a GitHub repo (user/repo, or user/repo@tag to pin a tag or branch) or a .py address. The module is named after the name in its header. A code preview is shown; confirm with yes().
     examples:
     - modules.install("user/repo")
+    - modules.install("user/repo@v1.0")
   - name: modules.update
     usage: modules.update()
     description: Updates modules installed remotely. If anything changed, confirm with yes().
     examples:
     - modules.update()
+  - name: modules.search
+    usage: modules.search(query)
+    description: Searches GitHub for Kurpy modules (repositories with the topic kurpy-module). Install one with modules.install().
+    parameters:
+    - name: query
+      description: Words to search for; empty lists the most starred modules
+    examples:
+    - modules.search("weather")
 - key: output
   title: Output and variables
   summary: Images, tables, variables and result history
@@ -380,10 +465,14 @@ categories:
     examples:
     - plot([1, 2, 3], [4, 1, 9], title="Test")
   - name: trace
-    usage: trace()
-    description: Sends the full trace of the last error as traceback.txt.
+    usage: trace(file)
+    description: 'Shows the full trace of the last error. A short one is shown right here as text, a long one is sent as traceback.txt.'
+    parameters:
+    - name: file
+      description: 'True always sends traceback.txt, False always shows text; leave it out to choose by length'
     examples:
     - trace()
+    - trace(file=True)
   - name: vars
     usage: vars()
     description: Lists your own variables with type, size and preview. With an argument it works like Python vars.
@@ -583,27 +672,41 @@ categories:
     - qr("https://example.com")
   - name: ask
     usage: ask(question)
-    description: Asks the AI. If you reply to a message it becomes the context. The key must be in secrets as ANTHROPIC_API_KEY or OPENAI_API_KEY.
+    description: Asks the AI. If you reply to a message it becomes the context. The key must be in secrets as ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY (ollama needs none). With ai.memory the AI remembers the earlier questions of the chat, and with ai.stream the answer appears while it is written.
     examples:
     - ask("What does this code do?")
+  - name: ask.reset
+    usage: ask.reset()
+    description: Clears what the AI remembers of this chat (see ai.memory).
+    examples:
+    - ask.reset()
+  - name: ask.models
+    usage: ask.models()
+    description: Lists the models your AI provider offers for your key, so you can pick one for ai.model.
+    examples:
+    - ask.models()
   - name: fix
-    usage: fix()
-    description: Shows the last error and its code to the AI and asks for the cause and a fix.
+    usage: fix(apply)
+    description: Shows the last error and its code to the AI and asks for the cause and a fix. With apply=True the code block of the answer is run after you confirm with yes().
+    parameters:
+    - name: apply
+      description: True runs the corrected code after confirmation
     examples:
     - fix()
+    - fix(apply=True)
 - key: safety
   title: Safety
   summary: Secrets and the confirmation step
   entries:
   - name: secrets
     usage: secrets()
-    description: Lists the names of saved secrets. A value is read as secrets.NAME in code and is masked in output.
+    description: Lists the names of saved secrets. A value is read as secrets.NAME in code. It is masked in the output and in the code shown in the message, except in your Saved Messages.
     examples:
     - secrets()
     - secrets.OPENAI_API_KEY
   - name: secrets.set
     usage: secrets.set(name, value)
-    description: Saves a secret and deletes the message that contains the value.
+    description: Saves a secret and deletes the message that contains the value. If the name already exists with a different value, it asks for yes() first.
     examples:
     - secrets.set("OPENAI_API_KEY", "sk-...")
   - name: secrets.get
@@ -637,24 +740,63 @@ categories:
     - on()
   - name: on.message
     usage: on.message(name, pattern, code)
-    description: Runs code on an incoming message whose text matches the regular expression. In the code match is the match.
+    description: 'Runs code on an incoming message whose text matches the regular expression. In the code match is the match. If the name already exists with different content, it asks you to confirm with yes() or no().'
     parameters:
     - name: chat
       description: Only this chat (id or username)
     - name: cooldown
       description: Minimum seconds between runs (default 1)
+    - name: user
+      description: Only messages from this user (id or username)
+    - name: media
+      description: 'Only messages with this media: photo, video, document, audio, voice, sticker, animation or video_note'
     examples:
     - on.message("hello", "^hello", "await msg.reply('hi')")
   - name: on.mention
     usage: on.mention(name, code)
-    description: Runs code on an incoming message that mentions you.
+    description: 'Runs code on an incoming message that mentions you with your @username. A reply to your message does not count, on.reply handles that. If the name already exists with different content, it asks you to confirm with yes() or no().'
+    parameters:
+    - name: user
+      description: Only messages from this user (id or username)
+    - name: media
+      description: 'Only messages with this media: photo, video, document, audio, voice, sticker, animation or video_note'
     examples:
     - on.mention("mention", "print(msg.text)")
   - name: on.reply
     usage: on.reply(name, code)
-    description: Runs code when someone replies to your message.
+    description: 'Runs code when someone replies to your message. If the name already exists with different content, it asks you to confirm with yes() or no().'
+    parameters:
+    - name: user
+      description: Only messages from this user (id or username)
+    - name: media
+      description: 'Only messages with this media: photo, video, document, audio, voice, sticker, animation or video_note'
     examples:
     - on.reply("reply", "print(msg.text)")
+  - name: on.edited
+    usage: on.edited(name, code)
+    description: 'Runs code when someone else edits a message. With pattern, only when the new text matches it. The code can use msg. If the name already exists with different content, it asks you to confirm with yes() or no().'
+    parameters:
+    - name: pattern
+      description: 'Regular expression the new text must match (optional)'
+    - name: user
+      description: 'Only messages from this user (id or username)'
+    - name: media
+      description: 'Only messages with this media: photo, video, document, audio, voice, sticker, animation or video_note'
+    examples:
+    - 'on.edited("edit", "print(msg.text)")'
+  - name: on.deleted
+    usage: on.deleted(name, code)
+    description: 'Runs code when a message is deleted. Telegram only reports the chat for supergroups and channels, and only the message id: the code gets deleted_id and chat, not the text. If the name already exists with different content, it asks you to confirm with yes() or no().'
+    examples:
+    - 'on.deleted("gone", "print(deleted_id)")'
+  - name: on.joined
+    usage: on.joined(name, code)
+    description: 'Runs code when someone joins a chat. It works where the chat shows join messages (such as small groups) or where Telegram sends member changes (usually where you are an admin). The code gets user and update. If the name already exists with different content, it asks you to confirm with yes() or no().'
+    parameters:
+    - name: user
+      description: 'Only this user (id or username)'
+    examples:
+    - 'on.joined("welcome", "print(user.first_name)")'
   - name: on.remove
     usage: on.remove(name)
     description: Removes a trigger.

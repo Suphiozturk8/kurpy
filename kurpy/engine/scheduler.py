@@ -1,15 +1,24 @@
 import asyncio
+import logging
 import re
 import time
 from contextvars import Context
 from dataclasses import dataclass
+from datetime import datetime, tzinfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 
 from kurpy.api.code_tools import run_code
+from kurpy.api.config import config
+from kurpy.engine import notify
+from kurpy.engine.digest import digest
 from kurpy.engine import cron
 from kurpy.engine.limits import eval_timeout
 from kurpy.engine.registry import PersistentRegistry
 from kurpy.i18n import t
 from kurpy.system.directories import DATA_DIR
+
+logger = logging.getLogger(__name__)
 
 JOBS_FILE = DATA_DIR / 'jobs.json'
 MIN_INTERVAL = 5.0
@@ -31,10 +40,19 @@ class Job:
     last_error: str | None = None
     cron: str | None = None
     chat_id: int | None = None
+    once: bool = False
 
     @property
     def chat(self) -> int | str:
         return 'me' if self.chat_id is None else self.chat_id
+
+
+@dataclass(frozen=True)
+class Missed:
+    name: str
+    due: float
+    once: bool
+    next_run: float | None = None
 
 
 def parse_interval(value) -> float:
@@ -65,18 +83,41 @@ def parse_schedule(value) -> tuple[float, str | None]:
     raise ValueError(str(value))
 
 
+def timezone() -> tzinfo | None:
+    name = config.get('core.timezone')
+    if not name or not isinstance(name, str):
+        return None
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return None
+
+
+def format_moment(timestamp: float, tz: tzinfo | None = None) -> str:
+    return datetime.fromtimestamp(timestamp, tz).strftime('%Y-%m-%d %H:%M')
+
+
+def format_last_run(timestamp: float | None) -> str:
+    if not timestamp:
+        return t('common.none')
+    return datetime.fromtimestamp(timestamp, timezone()).strftime('%Y-%m-%d %H:%M:%S')
+
+
 def next_time(job: 'Job', after: float) -> float:
     if job.cron:
-        return cron.next_run(job.cron, after)
+        return cron.next_run(job.cron, after, timezone())
     return after + job.interval
 
 
 def format_span(seconds: float) -> str:
     seconds = max(0.0, seconds)
     if seconds < 60:
-        return t('unit.seconds', value=round(seconds))
+        return t('duration.seconds', value=round(seconds))
     if seconds < 3600:
-        return t('unit.minutes', value=round(seconds / 60))
+        minutes, rest = divmod(round(seconds), 60)
+        if rest:
+            return t('duration.minutes', minutes=minutes, seconds=rest)
+        return t('unit.minutes', value=minutes)
     if seconds < 86400:
         return t('unit.hours', value=f'{seconds / 3600:.1f}'.rstrip('0').rstrip('.'))
     return t('unit.days', value=f'{seconds / 86400:.1f}'.rstrip('0').rstrip('.'))
@@ -121,6 +162,10 @@ class Scheduler(PersistentRegistry[Job]):
         job.next_run = next_time(job, time.time())
         return self._put(job)
 
+    def add_once(self, name: str, when: float, code: str, chat_id: int | None = None) -> bool:
+        job = Job(name=name, code=code, interval=0.0, next_run=when, chat_id=chat_id, once=True)
+        return self._put(job)
+
     def set_enabled(self, name: str, enabled: bool) -> bool:
         job = self._set_enabled(name, enabled)
         if job is None:
@@ -130,10 +175,54 @@ class Scheduler(PersistentRegistry[Job]):
         self.save()
         return True
 
+    def reschedule(self) -> None:
+        now = time.time()
+        for job in self.jobs.values():
+            if job.cron:
+                job.next_run = next_time(job, now)
+        self.save()
+
+    def skip_missed(self, now: float | None = None) -> list[Missed]:
+        now = time.time() if now is None else now
+        missed = []
+        for job in list(self.jobs.values()):
+            if not job.enabled or job.next_run > now:
+                continue
+            if job.once:
+                del self.items[job.name]
+                missed.append(Missed(job.name, job.next_run, True))
+            else:
+                due = job.next_run
+                job.next_run = next_time(job, now)
+                missed.append(Missed(job.name, due, False, job.next_run))
+        if missed:
+            self.save()
+        return missed
+
+    async def _announce(self, missed: list[Missed]) -> None:
+        tz = timezone()
+        items = [
+            t(
+                'missed.item_once' if item.once else 'missed.item_recurring',
+                name=item.name,
+                due=format_moment(item.due, tz),
+                next=format_moment(item.next_run, tz) if item.next_run else '',
+            )
+            for item in missed
+        ]
+        try:
+            await notify.send_message(t('missed.text', items='\n'.join(items)))
+        except Exception:
+            logger.warning(t('log.missed_notify_failed'), exc_info=True)
+
     def start(self) -> None:
         if self._loop_task and not self._loop_task.done():
             return
         self.load()
+        if missed := self.skip_missed():
+            task = asyncio.create_task(self._announce(missed))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
         self._loop_task = asyncio.create_task(self._loop())
 
     async def stop(self) -> None:
@@ -156,6 +245,7 @@ class Scheduler(PersistentRegistry[Job]):
                     task = asyncio.create_task(self._execute(job))
                     self._tasks.add(task)
                     task.add_done_callback(self._tasks.discard)
+            await digest.tick()
             await asyncio.sleep(TICK_SECONDS)
 
     async def run_once(self, job: Job) -> str | None:
@@ -163,11 +253,14 @@ class Scheduler(PersistentRegistry[Job]):
 
     async def _execute(self, job: Job) -> None:
         started = time.time()
-        job.next_run = next_time(job, started)
+        cancelled = False
+        if not job.once:
+            job.next_run = next_time(job, started)
         try:
             await asyncio.wait_for(self.run_once(job), eval_timeout())
             self.record_success(job)
         except asyncio.CancelledError:
+            cancelled = True
             raise
         except Exception as error:
             await self.record_failure(job, error)
@@ -175,7 +268,10 @@ class Scheduler(PersistentRegistry[Job]):
             job.runs += 1
             job.last_run = started
             self._running.discard(job.name)
-            self.save()
+            if job.once and not cancelled:
+                self.remove(job.name)
+            else:
+                self.save()
 
 
 scheduler = Scheduler()

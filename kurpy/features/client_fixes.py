@@ -12,7 +12,6 @@ DOUBLE_QUOTE_RE = re.compile('[\u201c\u201d]')
 SINGLE_QUOTE_RE = re.compile('[\u2018\u2019]')
 NO_BREAK_SPACE = '\u00a0'
 
-# iOS keyboards insert typographic quotes and Android ones no-break spaces.
 kurpy.api.code_transformers.add(
     'apple_fix', lambda x: DOUBLE_QUOTE_RE.sub('"', SINGLE_QUOTE_RE.sub("'", x))
 )

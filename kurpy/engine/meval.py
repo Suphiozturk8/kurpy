@@ -65,7 +65,6 @@ class MevalLoader(SourceLoader):
 
 
 def _with_locals(value: ast.expr | None) -> ast.Tuple:
-    """Build the expression `(value, __import__('builtins').locals())`."""
     get_locals = ast.Call(
         func=ast.Attribute(
             value=ast.Call(
@@ -85,11 +84,6 @@ def _with_locals(value: ast.expr | None) -> ast.Tuple:
 async def meval(
     parsed: ParseResult, filename: str, saved_variables: dict, **kwargs
 ) -> tuple[dict, Any]:
-    """Run parsed code as the body of an async function.
-
-    Every `return` (and a trailing expression) also returns the function's
-    locals, so variables assigned by the code can be kept between runs.
-    """
     kwargs.update(saved_variables)
 
     root = deepcopy(parsed.tree)

@@ -10,6 +10,7 @@ from kurpy.engine.utils import last_traceback
 from kurpy.i18n import t
 
 TRACE_TEXT_LIMIT = 3000
+TRACE_INLINE_LIMIT = 2000
 
 
 async def show(value):
@@ -51,12 +52,14 @@ async def plot(*args, title=None, **kwargs):
     return rendered.text
 
 
-async def trace():
+async def trace(file: bool | None = None):
     full = last_traceback['full']
     if not full:
         return t('trace.empty')
     message = app.ctx.msg
-    if message is None:
+    if message is None or file is False:
+        return full
+    if file is None and len(full) <= TRACE_INLINE_LIMIT:
         return full
     if await rich_output.send_file(message, full.encode('utf-8'), 'traceback.txt'):
         return t('trace.sent')

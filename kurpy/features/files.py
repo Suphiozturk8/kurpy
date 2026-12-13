@@ -11,6 +11,7 @@ import kurpy.api
 from kurpy import app
 from kurpy.api import confirm, get_reply_message, resolve_chat, resolve_message
 from kurpy.api.workspace import workspace
+from kurpy.engine.utils import format_size
 from kurpy.i18n import t
 from kurpy.system.directories import DATA_DIR
 
@@ -82,19 +83,8 @@ async def download(target=None, name: str | None = None):
         progress=_progress(t('files.downloading')),
     )
     if not path:
-        return t('files.download_failed')
+        return t('common.download_failed')
     return t('files.downloaded', path=path)
-
-
-SIZE_UNITS = ('B', 'KB', 'MB', 'GB')
-
-
-def _format_size(size: float) -> str:
-    for unit in SIZE_UNITS[:-1]:
-        if size < 1024:
-            return f'{size:.0f} {unit}' if unit == 'B' else f'{size:.1f} {unit}'
-        size /= 1024
-    return f'{size:.1f} {SIZE_UNITS[-1]}'
 
 
 def _downloaded_files() -> list[Path]:
@@ -122,7 +112,7 @@ class DownloadsObject:
                 'downloads.item',
                 index=index,
                 name=path.name,
-                size=_format_size(path.stat().st_size),
+                size=format_size(path.stat().st_size),
             )
             for index, path in enumerate(files, start=1)
         )

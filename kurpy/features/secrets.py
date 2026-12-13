@@ -11,6 +11,7 @@ from pyrogram import errors
 
 import kurpy.api
 from kurpy import app
+from kurpy.api import confirm
 from kurpy.api.messages import respond
 from kurpy.api.module_proxy import CallableModule
 from kurpy.i18n import t
@@ -26,19 +27,40 @@ class SecretsObject(CallableModule):
         name = str(name)
         if not name.isidentifier():
             return t('secrets.name_invalid', name=repr(name))
-        store.put(name, str(value))
+        value = str(value)
         message = app.ctx.msg
+
+        async def proceed():
+            store.put(name, value)
+            store.release(name)
+            if message is not None and not await self._delete(message):
+                return t('secrets.delete_failed', name=name)
+            return t('secrets.saved', name=name)
+
+        current = store.get(name)
+        if current is not None and current != value:
+            store.hold(name, value, confirm.TTL_SECONDS + 5)
+            question = confirm.guard(t('confirm.replace_secret', name=repr(name)), proceed)
+            if question:
+                return question
+            store.release(name)
+        store.put(name, value)
         if message is None:
             return t('secrets.saved', name=name)
         app.ctx.is_manual_output = True
+        if await self._delete(message):
+            await respond(message, t('secrets.saved', name=name))
+        else:
+            await respond(message, t('secrets.delete_failed', name=name))
+        return None
+
+    async def _delete(self, message) -> bool:
         try:
             await message.delete()
         except errors.RPCError:
             logger.warning(t('log.secret_delete_failed'), exc_info=True)
-            await respond(message, t('secrets.delete_failed', name=name))
-            return None
-        await respond(message, t('secrets.saved', name=name))
-        return None
+            return False
+        return True
 
     def get(self, name: str, default=None):
         return store.get(str(name), default)

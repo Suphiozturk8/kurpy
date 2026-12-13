@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, tzinfo
 
 MONTH_NAMES = {
     name: index
@@ -146,7 +146,7 @@ def next_after(spec: CronSpec, moment: datetime) -> datetime:
     raise ValueError(f'no matching time within {SEARCH_YEARS} years')
 
 
-def next_run(text: str, after: float | None = None) -> float:
+def next_run(text: str, after: float | None = None, tz: tzinfo | None = None) -> float:
     spec = parse(text)
-    base = datetime.fromtimestamp(after) if after is not None else datetime.now()
+    base = datetime.fromtimestamp(after, tz) if after is not None else datetime.now(tz)
     return next_after(spec, base).timestamp()

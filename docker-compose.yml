@@ -1,0 +1,13 @@
+services:
+  kurpy:
+    build: .
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    environment:
+      KURPY_DATA: /data
+    volumes:
+      - kurpy-data:/data
+
+volumes:
+  kurpy-data:

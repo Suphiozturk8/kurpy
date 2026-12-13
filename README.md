@@ -28,7 +28,7 @@ Then send `help()` in any chat.
 
 ## Warning
 
-Kurpy runs code with the permissions of the user that started it, and `data/` holds your Telegram session. Keep it private. Details are in the [documentation](https://USER.github.io/kurpy/).
+Kurpy runs code with the permissions of the user that started it, and `data/` holds your Telegram session. Keep it private. Details are in the [documentation](https://suphiozturk8.github.io/kurpy/).
 
 ## License
 

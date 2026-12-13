@@ -1,9 +1,11 @@
 import asyncio
+import logging
 import sys
 from contextvars import Context
 from dataclasses import dataclass
 from typing import Any
 
+from pyrogram import errors
 from pyrogram.types import Message
 
 import kurpy.api
@@ -24,6 +26,9 @@ constants: dict[str, Any] = {}
 class EvalResult:
     result: Any
     output: str | None
+
+
+logger = logging.getLogger(__name__)
 
 
 class Flusher:
@@ -87,7 +92,10 @@ class Flusher:
         self._flush_requested = False
         self.flush(no_wait=True)
         if self._flush_timer is not None:
-            await self._flush_timer
+            try:
+                await self._flush_timer
+            except errors.RPCError as error:
+                logger.warning(t('log.edit_failed', reason=error))
 
     def finish(self):
         if self._flush_timer:
@@ -136,8 +144,7 @@ async def _kurpy_eval(
             parsed,
             filename,
             kurpy.api.variables,
-            **kurpy.api.constants,
-            **kwargs,
+            **{**kurpy.api.constants, **kwargs},
         )
     except asyncio.CancelledError:
         flusher.finish()

@@ -15,12 +15,12 @@ import kurpy.api
 from kurpy import app
 from kurpy.engine import rich_output
 from kurpy.i18n import get_language, t
+from kurpy.system.utils import USER_AGENT
 
 MAX_BYTES = 20 * 1024 * 1024
 DEFAULT_TIMEOUT = 20.0
-USER_AGENT = 'Kurpy'
 TRANSLATE_URL = 'https://translate.googleapis.com/translate_a/single'
-SHORTEN_URL = 'https://tinyurl.com/api-create.php'
+SHORTEN_URL = 'https://clck.ru/--'
 
 
 class Response:
@@ -122,8 +122,15 @@ class HttpObject:
 http = HttpObject()
 
 
+def _unreachable(error: OSError) -> str:
+    return t('http.network_error', reason=getattr(error, 'reason', None) or error)
+
+
 async def fetch(url, **kwargs):
-    response = await http.get(url, **kwargs)
+    try:
+        response = await http.get(url, **kwargs)
+    except OSError as error:
+        return _unreachable(error)
     if 'json' in response.headers.get('Content-Type', '').lower():
         try:
             return json_lib.dumps(response.json(), indent=2, ensure_ascii=False)
@@ -134,10 +141,13 @@ async def fetch(url, **kwargs):
 
 async def tr(text, to: str | None = None, source: str = 'auto'):
     target = to or get_language()
-    response = await http.get(
-        TRANSLATE_URL,
-        params={'client': 'gtx', 'sl': source, 'tl': target, 'dt': 't', 'q': str(text)},
-    )
+    try:
+        response = await http.get(
+            TRANSLATE_URL,
+            params={'client': 'gtx', 'sl': source, 'tl': target, 'dt': 't', 'q': str(text)},
+        )
+    except OSError as error:
+        return _unreachable(error)
     if not response.ok:
         return t('tr.failed', status=response.status)
     try:
@@ -151,7 +161,10 @@ async def short(url):
     url = str(url)
     if not url.startswith(('http://', 'https://')):
         return t('short.invalid', url=repr(url))
-    response = await http.get(SHORTEN_URL, params={'url': url})
+    try:
+        response = await http.get(SHORTEN_URL, params={'url': url})
+    except OSError as error:
+        return _unreachable(error)
     if not response.ok or not response.text.startswith('http'):
         return t('short.failed', status=response.status)
     return response.text.strip()

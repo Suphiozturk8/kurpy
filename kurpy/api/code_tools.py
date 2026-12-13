@@ -20,7 +20,6 @@ async def get_reply_code(message: Message | None) -> tuple[Message | None, str |
 async def code_or_reply(
     code, message: Message | None, reply_key: str
 ) -> tuple[str | None, str | None]:
-    """Return (code, None) from the argument or the replied message, or (None, error)."""
     if code is not None:
         return str(code), None
     replied, found = await get_reply_code(message)
@@ -38,7 +37,6 @@ async def run_code(
     *,
     ctx: Context | None = None,
 ) -> str | None:
-    """Run code and return its printed output and result as one text."""
     result = await kurpy.api.kurpy_eval(
         code, None, ctx=ctx, context_message=message, extra_variables=extra_variables
     )

@@ -50,7 +50,16 @@ def test_parse_schedule_accepts_intervals_and_cron():
 
 @pytest.mark.parametrize(
     ('seconds', 'text'),
-    [(-3, '0 s'), (30, '30 s'), (90, '2 min'), (5400, '1.5 h'), (7200, '2 h'), (172800, '2 d')],
+    [
+        (-3, '0 s'),
+        (30, '30 s'),
+        (60, '1 min'),
+        (90, '1 min 30 s'),
+        (3000, '50 min'),
+        (5400, '1.5 h'),
+        (7200, '2 h'),
+        (172800, '2 d'),
+    ],
 )
 def test_format_span(english, seconds, text):
     assert format_span(seconds) == text
@@ -102,3 +111,24 @@ def test_failures_pause_the_job_and_notify(jobs, client):
     assert job.last_error == 'ZeroDivisionError: division by zero'
     assert len(client.sent) == registry.MAX_FAILURES
     assert all(chat == 'me' for _, chat, _ in client.sent)
+
+
+def test_a_one_time_job_interrupted_by_shutdown_is_kept(jobs):
+    import asyncio
+
+    jobs.add_once('later', time.time(), 'import asyncio; await asyncio.sleep(5)')
+
+    async def scenario():
+        task = asyncio.create_task(jobs._execute(jobs.jobs['later']))
+        await asyncio.sleep(0.05)
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    run(scenario())
+    assert 'later' in jobs.jobs
+
+
+def test_a_finished_one_time_job_is_removed(jobs):
+    jobs.add_once('now', time.time(), '1 + 1')
+    run(jobs._execute(jobs.jobs['now']))
+    assert 'now' not in jobs.jobs

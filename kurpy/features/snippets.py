@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 
 import kurpy.api
 from kurpy import app
-from kurpy.api import config, get_reply_message
+from kurpy.api import config, confirm, download_bytes, get_reply_message
 from kurpy.api.code_tools import code_or_reply, run_code
 from kurpy.engine import rich_output
 from kurpy.i18n import t
@@ -28,11 +28,20 @@ class SnippetsObject:
         name = str(name)
         if not is_valid_name(name):
             return t('snippets.name_invalid', name=repr(name))
-        code, error = await code_or_reply(code, app.ctx.msg, 'snippets.reply_or_code')
+        code, error = await code_or_reply(code, app.ctx.msg, 'common.reply_or_code')
         if error:
             return error
-        store.write(name, code)
-        return t('snippets.saved', name=repr(name))
+
+        async def proceed():
+            store.write(name, code)
+            return t('snippets.saved', name=repr(name))
+
+        current = store.read(name)
+        if current is not None and current != code:
+            pending = confirm.guard(t('confirm.replace_snippet', name=repr(name)), proceed)
+            if pending:
+                return pending
+        return await proceed()
 
     async def run(self, name: str, *args, **kwargs):
         code = store.read(str(name))
@@ -68,12 +77,10 @@ class SnippetsObject:
         if replied is None or not replied.document:
             return t('snippets.load_reply')
         file_name = replied.document.file_name or ''
-        size = replied.document.file_size or 0
         max_bytes = int(config.number('core.max_module_kb') * 1024)
-        if max_bytes and size > max_bytes * MAX_UPLOAD_FACTOR:
-            return t('snippets.load_too_large')
-        data = await app.client.download_media(replied, in_memory=True)
-        raw = data.getvalue()
+        raw, error = await download_bytes(replied, max_bytes * MAX_UPLOAD_FACTOR)
+        if error:
+            return error
         entries: dict[str, str] = {}
         skipped: list[str] = []
         try:
@@ -98,20 +105,32 @@ class SnippetsObject:
             else:
                 return t('snippets.load_type')
         except (UnicodeDecodeError, zipfile.BadZipFile):
-            return t('snippets.load_invalid')
-        saved = []
+            return t('common.file_invalid')
+        valid: dict[str, str] = {}
         for item, code in entries.items():
             if not is_valid_name(item) or (max_bytes and len(code) > max_bytes):
                 skipped.append(item)
-                continue
-            store.write(item, code)
-            saved.append(item)
-        if not saved:
+            else:
+                valid[item] = code
+        if not valid:
             return t('snippets.load_none')
-        text = t('snippets.loaded', count=len(saved), names=', '.join(saved))
-        if skipped:
-            text += '\n' + t('snippets.load_skipped', names=', '.join(skipped))
-        return text
+
+        async def proceed():
+            for item, code in valid.items():
+                store.write(item, code)
+            text = t('snippets.loaded', count=len(valid), names=', '.join(valid))
+            if skipped:
+                text += '\n' + t('common.skipped', names=', '.join(skipped))
+            return text
+
+        replaced = [item for item, code in valid.items() if store.read(item) not in (None, code)]
+        if replaced:
+            pending = confirm.guard(
+                t('confirm.replace_snippets', names=', '.join(replaced)), proceed
+            )
+            if pending:
+                return pending
+        return await proceed()
 
     def show(self, name: str) -> str:
         code = store.read(str(name))

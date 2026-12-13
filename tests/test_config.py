@@ -11,7 +11,6 @@ from kurpy.system.directories import CONFIG_FILE
 
 @pytest.fixture
 def saved_config():
-    """Restore config.yml and the in-memory config after the test."""
     backup = CONFIG_FILE.read_bytes() if CONFIG_FILE.exists() else None
     data = config.get(None)
     yield

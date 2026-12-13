@@ -4,7 +4,7 @@
 
 Kurpy, kendi mesajlarınıza yazdığınız Python kodunu çalıştıran bir Telegram userbot'udur. Kod içeren bir mesaj gönderdiğinizde ya da mesajı düzenlediğinizde Kurpy mesajı yeniden yazar; kodu, çıktısını ve sonucunu aynı mesajda gösterir.
 
-> **Durum:** Kurpy aktif olarak geliştiriliyor (sürüm 1.1.2). Komutlar ve ayarlar sürümler arasında değişebilir.
+> **Durum:** Kurpy aktif olarak geliştiriliyor (sürüm 1.2.0). Komutlar ve ayarlar sürümler arasında değişebilir.
 
 ## İçindekiler
 
@@ -12,8 +12,10 @@ Kurpy, kendi mesajlarınıza yazdığınız Python kodunu çalıştıran bir Tel
 - [Gereksinimler](#gereksinimler)
 - [Kurulum](#kurulum)
 - [Kurpy'yi ilk kez çalıştırma](#kurpyyi-ilk-kez-çalıştırma)
+- [Arka planda çalıştırma](#arka-planda-çalıştırma)
 - [Kullanım](#kullanım)
 - [Komut başvurusu](#komut-başvurusu)
+- [Modül yazma](#modül-yazma)
 - [Yapılandırma](#yapılandırma)
 - [Veri klasörü](#veri-klasörü)
 - [Güvenlik notları](#güvenlik-notları)
@@ -73,6 +75,13 @@ pip install -r requirements.txt
 pip install "kurigram[fast]"
 ```
 
+Depoyu klonlamak yerine Kurpy'yi bir komut olarak da kurabilirsiniz. Kurulu kopya verilerini kullanıcı veri klasörünüzde tutar ([Veri klasörü](#veri-klasörü) bölümüne bakın) ve `update()` kullanamaz:
+
+```bash
+pipx install git+https://github.com/Suphiozturk8/kurpy
+kurpy
+```
+
 ## Kurpy'yi ilk kez çalıştırma
 
 ```bash
@@ -89,6 +98,24 @@ Ardından Kurpy başlar ve terminale `Kurpy çalışıyor. Durdurmak için Ctrl+
 
 İlk giriş etkileşimli bir terminal gerektirir. Sonrasında Kurpy'yi systemd, tmux veya screen gibi herhangi bir süreç yöneticisiyle çalıştırabilirsiniz.
 
+## Arka planda çalıştırma
+
+İlk giriş etkileşimli bir terminal gerektirir. Sonrasında Kurpy gözetimsiz çalışabilir. Depoda bir `Dockerfile`, bir `docker-compose.yml` ve `deploy/kurpy.service` içinde örnek bir systemd birimi bulunur.
+
+Docker ile bir kez giriş yapın, Kurpy çalışıyor yazınca `Ctrl+C` ile durdurun ve ardından arka planda başlatın. Veriler `kurpy-data` biriminde (volume) durur:
+
+```bash
+docker compose run --rm kurpy
+docker compose up -d
+```
+
+systemd ile `deploy/kurpy.service` dosyasını kopyalayın, `User`, `WorkingDirectory` ve `ExecStart` değerlerini kendi kurulumunuza göre değiştirin ve etkinleştirin:
+
+```bash
+sudo cp deploy/kurpy.service /etc/systemd/system/
+sudo systemctl enable --now kurpy
+```
+
 ## Kullanım
 
 Herhangi bir sohbete Python kodu içeren bir mesaj gönderin. Kurpy yalnızca sizin gönderdiğiniz mesajlara tepki verir; iletilen mesajlar ve botlar aracılığıyla gönderilen mesajlar bunun dışındadır. Kodu yeniden çalıştırmak için mesajı düzenlemeniz yeterlidir.
@@ -104,225 +131,36 @@ for i in track(range(5)):
     await asyncio.sleep(1)
 ```
 
-Mesaj kuralları:
+Mesaj kuralları (`kod;`, `// metin`, `cancel()`, `stop()` ve diğerleri) ile kodunuzda kullanabileceğiniz adlar (`msg`, `orig`, `client`, `ctx`, `exc`, `Out`) aşağıdaki komut başvurusunda listelenir.
 
-| Yazım | Etkisi |
-| --- | --- |
-| `kod;` | Kodu çalıştırır ama sonucu göstermez. |
-| Son satırda `# raw`, `# file`, `# saved` | Çıktıyı düz mesaj olarak, dosya olarak ya da Kayıtlı Mesajlar'a gönderir. |
-| `// metin` | Metni çalıştırmadan gönderir. |
-| `cancel()` / `iptal()` | Yanıtladığınız (yoksa son) Kurpy mesajını iptal eder ve o mesajı bundan sonra yok sayar. |
-| `stop()` / `durdur()` | Çalışan kodu durdurur. |
-| `ifade.await` | `await ifade` yazmanın kısa yolu. |
-
-Kodunuzda doğrudan kullanabileceğiniz adlar: `msg` (geçerli mesaj), `orig` (yanıtladığınız mesaj), `client` (Kurigram istemcisi), `ctx`, `exc` (son hata), `_`, `__`, `___` (son sonuçlar) ve `Out` (sonuç geçmişi).
-
-3000 karakterden uzun çıktılar `output.txt` dosyası olarak gönderilir, mesajda kısa bir önizleme kalır. Yerleşik yardım için herhangi bir sohbete `help()`, tek bir kategori veya komut için `help("konu")` yazın.
+3000 karakterden uzun çıktılar `output.txt` dosyası olarak gönderilir, mesajda yalnızca bunu belirten bir not kalır. Yerleşik yardım için herhangi bir sohbete `help()`, tek bir kategori veya komut için `help("konu")` yazın.
 
 ## Komut başvurusu
 
-Bu tablolar yerleşik yardımla (`help()`) aynıdır.
+Komut listesi yerleşik yardımdan (`help()`) üretilir, bu yüzden her zaman `help()` ile aynıdır.
 
-<details>
-<summary><b>Temel Kullanım</b>: Kod çalıştırma ve mesaj kuralları</summary>
+## Modül yazma
 
-| Komut | Açıklama |
-| --- | --- |
-| `<kod>` | Python kodu içeren mesaj gönderin veya düzenleyin. Son ifadenin değeri gösterilir. |
-| `<kod>;` | Sonucun gösterilmesini engeller. Çıktıyı yönlendirmek için son satıra # raw (düz mesaj), # file (dosya) veya # saved (Kayıtlı Mesajlar) yorumu ekleyin. |
-| `// <metin>` | Mesajı çalıştırmadan gönderir. |
-| `cancel()` | Yanıtladığınız (yoksa son) Kurpy mesajının çalışmasını iptal eder ve mesajı yok sayar. iptal() de çalışır. Parantezsiz yazılan düz metin komut sayılmaz. |
-| `stop()` | Çalışan kodu durdurur. durdur() da çalışır. |
-| `<ifade>.await` | await yazmanın kısa yolu. |
+Modül tek bir Python dosyasıdır. `data/modules` klasörüne koyun ya da GitHub'dan `modules.install("sahip/depo")` ile kurun. Dosya, `name` değerini taşıyan bir YAML docstring ile başlar (`priority` isteğe bağlıdır, küçük sayılar önce yüklenir) ve kullanıcıların çağırabileceği adları dışa aktarır:
 
-</details>
+```python
+"""
+name: hello
+"""
 
-<details>
-<summary><b>Değişkenler</b>: Kodda hazır kullanılabilen nesneler</summary>
 
-| Komut | Açıklama |
-| --- | --- |
-| `msg` | Kodun yazıldığı mesaj. |
-| `orig` | Yanıtladığınız mesaj. Yanıt yoksa None. |
-| `client` | Kurigram istemcisi. |
-| `ctx` | Bağlam: ctx.msg, ctx.is_module, ctx.is_manual_output. |
-| `exc` | Son hata. Hata yoksa None. |
+def hello(who='world'):
+    return f'Hello, {who}!'
 
-</details>
 
-<details>
-<summary><b>Komutlar</b>: Hazır işlevler</summary>
+__all__ = ['hello']
+```
 
-| Komut | Açıklama |
-| --- | --- |
-| `ping()` | Çalışıp çalışmadığını ve sürümü gösterir. |
-| `help(konu)` | Bu yardımı gösterir. |
-| `run()` | Yanıtladığınız mesajdaki kodu çalıştırır. |
-| `restart(mesaj)` | Kurpy'yi yeniden başlatır. |
-| `update()` | Son sürümü indirir ve yeniden başlatır. Yalnızca git ile kurulumda çalışır. |
+Bir modülü paylaşmak için:
 
-</details>
-
-<details>
-<summary><b>Araçlar</b>: Sistem, sohbet ve dosya işlemleri</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `sh(komut)` | Terminal komutu çalıştırır ve çıktısını gösterir. Süre aşılırsa komut durdurulur. |
-| `sysinfo()` | Sistem, Python, bellek, disk ve çalışma süresi bilgisini gösterir. |
-| `info(hedef)` | Sohbetin, mesajın ve gönderenin kimliklerini gösterir. Bir mesaja yanıt verirseniz o mesajı inceler. Hedef verilirse o kullanıcıyı veya sohbeti gösterir. |
-| `purge(sayı, chat)` | Bu sohbetteki veya belirtilen sohbetteki son mesajlarınızdan belirtilen sayıda olanı siler (en fazla 200). |
-| `upload(yol, caption, delete, chat)` | Bilgisayardaki bir dosyayı bu sohbete veya belirtilen sohbete gönderir. Zamanlanmış görevlerde chat verilebilir. |
-| `download(mesaj, ad)` | Yanıtladığınız veya belirttiğiniz mesajdaki medyayı data/downloads klasörüne indirir. |
-| `downloads()` | İndirilen dosyaları listeler. Dosyalar data/downloads klasöründedir. |
-| `downloads.remove(sıra)` | Belirtilen dosyayı siler. Sıra veya dosya adı verilebilir. |
-| `downloads.clear()` | İndirilen tüm dosyaları siler. |
-
-</details>
-
-<details>
-<summary><b>Yönetim</b>: Geçmiş, kod parçaları, ayarlar, günlük ve yedek</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `history()` | Son çalıştırdığınız kodları listeler. Önceki sonuçlar Out içindedir (örneğin Out[-1]). |
-| `snippets()` | Kayıtlı kod parçalarını listeler. Parçalar yalnızca siz çağırınca çalışır. |
-| `snippets.save(ad, kod)` | Kodu parça olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır. |
-| `snippets.run(ad, *args)` | Kayıtlı parçayı çalıştırır. Ek argümanlar kodda args ve kwargs olarak gelir. |
-| `snippets.show(ad)` | Parçanın kodunu gösterir. |
-| `snippets.remove(ad)` | Parçayı siler. |
-| `snippets.export(ad)` | Parçayı .py dosyası olarak gönderir. Ad verilmezse hepsini zip yapar. |
-| `snippets.load()` | Yanıtladığınız .py veya .zip dosyasından parça içe aktarır. |
-| `settings(anahtar, değer)` | Ayarları gösterir veya değiştirir. API bilgileri değiştirilemez. |
-| `settings.edit()` | Ayarları numaralı listeyle adım adım düzenlemenizi sağlar. |
-| `log(satır)` | Kurpy günlüğünün son satırlarını gösterir (en fazla 5000). |
-| `alias()` | Takma adları listeler. Takma ad, kendi işlevinizdir: ad() yazınca kodu çalışır. |
-| `alias.add(ad, kod)` | Takma ad ekler veya günceller. Kod yoksa yanıtlanan mesaj kullanılır. Argümanlar kodda args listesinde gelir. |
-| `alias.remove(ad)` | Takma adı siler. |
-| `alias.show(ad)` | Takma adın kodunu gösterir. |
-| `every()` | Zamanlanmış görevleri listeler. Görevler Kurpy kapanıp açılınca kaldığı yerden devam eder. |
-| `every.add(ad, aralık, kod)` | Kodu aralıkla veya cron zamanlamasıyla çalıştıran görev ekler. Kod yoksa yanıtlanan mesaj kullanılır. Çıktısı gösterilmez, mesaj gönderen kod yazın. Kodda `chat` görevin eklendiği sohbetin kimliğidir (`msg` görevlerde yoktur). |
-| `every.remove(ad)` | Görevi siler. |
-| `every.pause(ad)` | Görevi duraklatır. |
-| `every.resume(ad)` | Duraklatılmış görevi yeniden başlatır. |
-| `every.show(ad)` | Görevin durumunu, çalışma sayısını ve son hatasını gösterir. |
-| `every.run(ad)` | Görevi hemen bir kez çalıştırıp çıktısını gösterir. Zamanlamayı değiştirmez. |
-| `backup()` | Ayarları, modülleri ve parçaları zip yapıp Kayıtlı Mesajlar sohbetine gönderir. Oturum dosyası dahil değildir. |
-
-</details>
-
-<details>
-<summary><b>Modüller</b>: Kalıcı ve her açılışta çalışan kodlar</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `modules()` | Modülleri listeler. |
-| `modules.add(ad, kod)` | Kodu modül olarak kaydeder. Kod yoksa yanıtlanan mesaj kullanılır. |
-| `modules.remove(ad)` | Modülü siler. |
-| `modules.share(ad)` | Modülü .py dosyası olarak sohbete gönderir. Aldığınız kişi dosyayı yanıtlayıp modules.add() ile ekleyebilir. |
-| `modules.install(kaynak)` | GitHub deposundan (kullanici/depo) veya .py adresinden modül kurar. Kod önizlemesi gösterilir; yes() ile onaylayın. |
-| `modules.update()` | Uzaktan kurulmuş modülleri günceller. Değişiklik varsa yes() ile onaylayın. |
-
-</details>
-
-<details>
-<summary><b>Çıktı ve değişkenler</b>: Görsel, tablo, değişken ve sonuç geçmişi</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `show(nesne)` | Nesneyi zengin biçimde gösterir: görsel, matplotlib şekli, tablo veya JSON. |
-| `plot(x, y)` | Grafik çizip görsel olarak gönderir. Argümansız yazarsanız mevcut matplotlib şeklini gönderir. |
-| `trace()` | Son hatanın tam izini traceback.txt olarak gönderir. |
-| `vars()` | Kendi değişkenlerinizi tür, boyut ve önizlemeyle listeler. Argüman verirseniz Python vars gibi çalışır. |
-| `vars.remove(ad)` | Değişkeni siler. |
-| `vars.clear()` | Tüm kullanıcı değişkenlerini siler. |
-| `vars.save()` | Değişkenleri diske kaydeder. core.persist_vars açıksa otomatik kaydedilir ve açılışta yüklenir. |
-| `vars.load()` | Kaydedilmiş değişkenleri yükler. |
-| `Out[n]` | Sonuç geçmişi. Out[3] üç numaralı sonucu, Out[-1] sonuncuyu verir. _ , __ ve ___ son üç sonuçtur. |
-
-</details>
-
-<details>
-<summary><b>Geliştirici araçları</b>: Paket kurma, kod denetimi, ölçüm ve inceleme</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `pip(paket)` | Paket kurur. Eksik modül hatası alınca önerilir. |
-| `pip.list(arama)` | Kurulu paketleri listeler. |
-| `pip.remove(paket)` | Paketi kaldırır. |
-| `check(kod)` | Çalıştırmadan sözdizimini ve tanımsız adları denetler. Kod yoksa yanıtlanan mesaj kullanılır. |
-| `fmt(kod)` | Kodu ruff veya black ile biçimlendirip gösterir. Kod yoksa yanıtlanan mesaj kullanılır. |
-| `timeit(kod)` | Kodun veya işlevin süresini ölçer. |
-| `profile(kod)` | Kodu profilleyip en yavaş çağrıları gösterir. |
-| `doc(nesne)` | İmzayı, açıklamayı, tanım yerini ve kaynak kodu gösterir. |
-| `inspect(nesne)` | Nesnenin alanlarını ve yöntemlerini listeler. Python inspect modülünün işlevleri de çalışır. |
-| `progress(sayı, toplam)` | Mesajda canlı ilerleme çubuğu gösterir. |
-| `progress_callback(label)` | Pyrogram'ın progress parametresine verilebilen ilerleme işlevi döndürür. download() ve upload() bunu kullanır. |
-| `track(liste)` | Döngüde ilerleme çubuğu gösterir. async for ile de çalışır. |
-
-</details>
-
-<details>
-<summary><b>Çalışma ortamı</b>: Dizin, sanal ortam ve yalıtılmış çalıştırma</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `cd(yol)` | sh(), py() ve upload() için kalıcı çalışma dizinini değiştirir. Argümansız yazarsanız mevcut dizini gösterir. |
-| `cwd()` | Çalışma dizinini verir. |
-| `venv(yol)` | Sanal ortamı etkinleştirir. sh(), py() ve pip() onu kullanır. Argümansız yazarsanız durumu gösterir. |
-| `venv.off()` | Sanal ortamı kapatır. |
-| `venv.new(yol)` | Yeni sanal ortam oluşturup etkinleştirir. |
-| `py(kod)` | Kodu ayrı bir Python sürecinde (etkin sanal ortamla) çalıştırır. Kod yoksa yanıtlanan mesaj kullanılır. |
-| `isolated(kod)` | Kodu bellek, işlemci ve dosya sınırlı, geçici klasörde, temiz ortamla çalıştırır. Kurpy değişkenlerine erişemez. |
-
-</details>
-
-<details>
-<summary><b>Ağ ve yapay zeka</b>: HTTP, çeviri, kısaltma, QR ve yapay zeka</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `http.get(adres)` | HTTP isteği gönderir; durum, metin ve json() içeren yanıt verir. |
-| `http.post(adres, json=...)` | POST isteği gönderir. |
-| `fetch(adres)` | Adresin içeriğini metin olarak getirir. JSON ise okunaklı biçimlendirir. |
-| `tr(metin, to)` | Metni çevirir. Dil verilmezse arayüz dili kullanılır. |
-| `short(adres)` | Adresi kısaltır. |
-| `qr(metin)` | QR kod görseli gönderir. qrcode paketi gerekir. |
-| `ask(soru)` | Yapay zekaya sorar. Bir mesajı yanıtlarsanız o mesaj bağlam olur. Anahtar secrets içinde ANTHROPIC_API_KEY veya OPENAI_API_KEY adıyla durmalı. |
-| `fix()` | Son hatayı ve kodu yapay zekaya gösterip nedenini ve düzeltmeyi ister. |
-
-</details>
-
-<details>
-<summary><b>Güvenlik</b>: Gizli değerler ve onay adımı</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `secrets()` | Kayıtlı gizli değerlerin adlarını listeler. Değer kodda secrets.ANAHTAR olarak okunur ve çıktıda maskelenir. |
-| `secrets.set(ad, değer)` | Gizli değeri kaydeder ve değeri içeren mesajı siler. |
-| `secrets.get(ad)` | Gizli değeri verir. |
-| `secrets.remove(ad)` | Gizli değeri siler. |
-| `yes()` | Onay bekleyen yıkıcı işlemi (rm -rf, uzun purge, uzak modül kurulumu) çalıştırır. |
-| `no()` | Onay bekleyen işlemi iptal eder. |
-
-</details>
-
-<details>
-<summary><b>Tetikleyiciler</b>: Gelen mesajlara göre çalışan kodlar</summary>
-
-| Komut | Açıklama |
-| --- | --- |
-| `on()` | Tetikleyicileri listeler. Tetikleyiciler gelen mesajlarda kodu çalıştırır; kodda msg tetikleyen mesajdır. |
-| `on.message(ad, desen, kod)` | Metni düzenli ifadeye uyan gelen mesajda kodu çalıştırır. Kodda match eşleşmedir. |
-| `on.mention(ad, kod)` | Sizden bahseden gelen mesajda kodu çalıştırır. |
-| `on.reply(ad, kod)` | Mesajınıza yanıt gelince kodu çalıştırır. |
-| `on.remove(ad)` | Tetikleyiciyi siler. |
-| `on.pause(ad)` | Tetikleyiciyi duraklatır. |
-| `on.resume(ad)` | Tetikleyiciyi yeniden başlatır. |
-| `on.show(ad)` | Tetikleyicinin durumunu ve son hatasını gösterir. |
-
-</details>
-
+- Dosyayı herkese açık bir GitHub deposuna koyun ve depoya kısa bir açıklama yazın.
+- Depoya `kurpy-module` konusunu (topic) ekleyin, böylece `modules.search()` onu bulur.
+- İnsanlara `modules.install("sahip/depo")` ile kurmalarını söyleyin. Hiçbir şey çalışmadan önce kodun önizlemesini görür ve onaylarlar.
 
 ## Yapılandırma
 
@@ -336,6 +174,7 @@ Ayarlar `data/config.yml` dosyasında tutulur. Sohbetten `settings("anahtar", de
 | `core.eval_timeout` | `0` | Kod, görev ve tetikleyiciler için saniye cinsinden süre sınırı (`0` = sınır yok). |
 | `core.shell_timeout` | `60` | `sh()`, `py()` ve `isolated()` için saniye cinsinden varsayılan süre sınırı. |
 | `core.mask_phone` | `true` | Çıktıdaki telefon numaranızı sahte bir numarayla değiştirir. |
+| `core.mask_saved_messages` | `false` | Gizli değerleri ve telefon numaranızı Kayıtlı Mesajlar'da da gizler. Varsayılan olarak yalnızca başka sohbetlerde gizlenir, çünkü Kayıtlı Mesajlar'ı yalnızca siz görürsünüz. |
 | `core.pretty_output` | `true` | Uzun sözlük ve listeleri girintili JSON olarak gösterir. |
 | `core.confirm_dangerous` | `true` | Yıkıcı terminal komutlarından, 20'den fazla mesajlık `purge()` işleminden ve `downloads.clear()` komutundan önce `yes()` onayı ister. Uzak modül kurulumu her zaman onay ister. |
 | `core.max_output_kb` | `1024` | Bir çalıştırmada izin verilen ekran çıktısı (KB); aşılırsa kod durdurulur (`0` = sınır yok). |
@@ -344,15 +183,23 @@ Ayarlar `data/config.yml` dosyasında tutulur. Sohbetten `settings("anahtar", de
 | `core.max_memory_mb` | `0` | Kurpy'nin kendi bellek kullanımı bu kadar MB'ı aşarsa mesajdan çalıştırılan kodu durdurur (`0` = kapalı). Linux veya `psutil` paketi gerekir. Aynı zamanda `isolated()` için bellek sınırıdır (`0` iken 1024 MB). |
 | `core.persist_vars` | `false` | Değişkenlerinizi otomatik kaydeder ve açılışta geri yükler. |
 | `core.disabled_modules` | `[]` | Yüklenmeyecek yerleşik özellikler, `kurpy/features` içindeki dosya adına göre (örneğin `["web"]`). Yeniden başlatınca etkili olur. `upload()` ve `download()` için `progress`, `update()` için `restart` gerekir. |
-| `ai.provider` | `anthropic` | `ask()` ve `fix()` için yapay zeka sağlayıcısı: `anthropic` veya `openai`. |
+| `core.log_chat` | boş | Kurpy'nin kendi bildirimlerini (başarısız görevler ve tetikleyiciler, atlanan görevler, hata özeti) ve yedekleri alan sohbet: `-1001234567890` gibi bir sohbet kimliği ya da `@kullanıcıadı`. Boş olursa Kayıtlı Mesajlar kullanılır. Sohbete ulaşılamazsa yine Kayıtlı Mesajlar kullanılır. |
+| `core.failure_digest_hours` | `0` | `0` her başarısız görev veya tetikleyici için ayrı mesaj gönderir. Saat cinsinden bir sayı, hataları toplar ve ilk hatadan bu kadar saat sonra tek bir özet gönderir (tekrarlayan hatalarla duraklatılan görev yine hemen bildirilir). |
+| `core.flood_max_wait` | `60` | Telegram yavaşlamayı istediğinde, bekleme en fazla bu kadar saniyeyse bekleyip yeniden dener (`0` = hiç bekleme). |
+| `core.timezone` | boş | Cron zamanlamaları ve `daily 09:00` gibi saatler için saat dilimi, örneğin `Europe/Istanbul` (boş = bilgisayarın saat dilimi). |
+| `core.help_auto_delete` | `true` | Yardım mesajlarını bir süre sonra otomatik siler (sohbetten `help()` ve `help.timer()` ile değiştirilir). |
+| `core.help_delete_after` | `60` | Yardım mesajının silinmesinden önceki saniye, 5 ile 86400 arasında. |
+| `ai.provider` | `anthropic` | `ask()` ve `fix()` için yapay zeka sağlayıcısı: `anthropic`, `openai`, `gemini` veya `ollama`. `anthropic` dışındakiler için `ai.model` değerini de ayarlayın. |
 | `ai.model` | `claude-sonnet-5-5` | Sağlayıcıya gönderilen model adı. |
 | `ai.base_url` | boş | Özel API adresi, örneğin OpenAI uyumlu bir sunucu (`https://sunucu/v1`). |
 | `ai.max_tokens` | `1500` | Yapay zeka yanıtının en fazla uzunluğu. |
 | `ai.max_context` | `6000` | Yanıtlanan mesajdan bağlam olarak gönderilen karakter sayısı (`0` = sınır yok). |
+| `ai.memory` | `0` | `ask()` bir sohbetin önceki kaç soru-yanıt çiftini birlikte gönderir (`0` = kapalı). Yalnızca bellekte tutulur; `ask.reset()` temizler. |
+| `ai.stream` | `false` | `ask()` yanıtını sonunda değil, yazılırken gösterir. |
 
 `core.api_id`, `core.api_hash` ve `core.proxy` sohbetten gösterilemez veya değiştirilemez; bunları `data/config.yml` dosyasında elle düzenleyin. `core.proxy`, Kurigram'ın kabul ettiği biçimleri kabul eder; örneğin `socks5://kullanici:parola@127.0.0.1:1080` ya da `{scheme: socks5, hostname: 127.0.0.1, port: 1080}` gibi bir eşleme.
 
-Yapay zeka komutları anahtarı `ANTHROPIC_API_KEY` veya `OPENAI_API_KEY` adlı gizli değerden ya da ortam değişkeninden okur. Anahtarı `secrets.set("ANTHROPIC_API_KEY", "...")` ile kaydedin; anahtarı içeren mesaj silinir.
+Yapay zeka komutları anahtarı `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` veya `GEMINI_API_KEY` adlı gizli değerden ya da ortam değişkeninden okur (`ollama` anahtar istemez; `ai.base_url` ayarlamazsanız `http://localhost:11434/v1` kullanır). Anahtarı `secrets.set("ANTHROPIC_API_KEY", "...")` ile kaydedin; anahtarı içeren mesaj silinir.
 
 ### Ortam değişkenleri
 
@@ -361,11 +208,11 @@ Yapay zeka komutları anahtarı `ANTHROPIC_API_KEY` veya `OPENAI_API_KEY` adlı 
 | `KURPY_API_ID` | `core.api_id` değerinin yerine geçer. |
 | `KURPY_API_HASH` | `core.api_hash` değerinin yerine geçer. |
 | `KURPY_LANG` | Arayüz dili (`tr` veya `en`); `core.language` olarak da kaydedilir. |
-| `KURPY_DATA` | Veri klasörünün konumu (varsayılan: proje klasöründeki `data`). |
+| `KURPY_DATA` | Veri klasörünün konumu (varsayılan: proje klasöründeki `data`; kurulu kopyada kullanıcı veri klasörünüz). |
 
 ## Veri klasörü
 
-Kurpy sakladığı her şeyi `data/` (veya `KURPY_DATA`) klasöründe tutar. Klasör yalnızca sizin erişebileceğiniz izinlerle oluşturulur ve git tarafından yok sayılır. Başlıca dosyalar:
+Kurpy sakladığı her şeyi `data/` (veya `KURPY_DATA`) klasöründe tutar. Kurulu kopya (kaynak kod klasörü olmayan) bunun yerine Linux'ta `~/.local/share/kurpy`, macOS'ta `~/Library/Application Support/kurpy` ve Windows'ta `%APPDATA%\kurpy` klasörünü kullanır. Klasöre ve oturum dosyasına yalnızca sizin erişebileceğiniz izinler verilir; klasör git tarafından yok sayılır. Başlıca dosyalar:
 
 | Yol | İçerik |
 | --- | --- |
@@ -373,13 +220,13 @@ Kurpy sakladığı her şeyi `data/` (veya `KURPY_DATA`) klasöründe tutar. Kla
 | `kurpy.session` | Telegram oturumu |
 | `kurpy.log` | Günlük (512 KB'ta döndürülür) |
 | `secrets.json` | `secrets.set()` ile kaydedilen değerler |
-| `history.json`, `jobs.json`, `triggers.json`, `aliases.json` | Kod geçmişi, zamanlanmış görevler, tetikleyiciler ve takma adlar |
+| `history.json`, `jobs.json`, `triggers.json`, `aliases.json`, `pending_deletions.json` | Kod geçmişi, zamanlanmış görevler, tetikleyiciler, takma adlar ve silinmeyi bekleyen mesajlar |
 | `modules/`, `snippets/` | Modülleriniz ve kod parçalarınız (`.py` dosyaları) |
 | `downloads/` | `download()` ile kaydedilen dosyalar |
 | `workdir/` | Kurpy'nin çalışma dizini; kodunuzdaki göreli yollar buradan başlar |
 | `vars.pkl` | `vars.save()` veya `core.persist_vars` ile kaydedilen değişkenler |
 
-`backup()` bu klasörün zip arşivini Kayıtlı Mesajlar'a gönderir. Arşive `config.yml` dahildir; oturum dosyası, `secrets.json`, `vars.pkl`, günlükler, `downloads/` ve `workdir/` dahil edilmez.
+`backup()` bu klasörün zip arşivini Kayıtlı Mesajlar'a (ya da `core.log_chat` sohbetine) gönderir; `restore()` bu zip'i yanıtladığınızda geri yükler. Arşive `config.yml` dahildir; oturum dosyası, `secrets.json`, `vars.pkl`, günlükler, `downloads/` ve `workdir/` dahil edilmez.
 
 ## Güvenlik notları
 

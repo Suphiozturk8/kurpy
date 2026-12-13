@@ -59,9 +59,7 @@ def test_next_after(expression, start, expected):
 
 def test_day_of_month_or_weekday_matches_like_cron():
     spec = cron.parse('0 0 15 * 1')
-    # 2026-06-08 is a Monday, before the 15th: the weekday wins.
     assert cron.next_after(spec, datetime(2026, 6, 7, 12)) == datetime(2026, 6, 8)
-    # Tuesday 2026-06-09: the next match is Monday 06-15, which is also the 15th.
     assert cron.next_after(spec, datetime(2026, 6, 9)) == datetime(2026, 6, 15)
 
 

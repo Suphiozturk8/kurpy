@@ -14,6 +14,7 @@ from time import perf_counter
 
 import kurpy.api
 from kurpy.api.module_proxy import CallableModule
+from kurpy.engine import results
 from kurpy.i18n import t
 
 try:
@@ -27,16 +28,6 @@ AUTORANGE_SECONDS = 0.2
 
 def _namespace() -> dict:
     return {**kurpy.api.constants, **kurpy.api.variables}
-
-
-def _preview(value) -> str:
-    try:
-        text = repr(value).replace('\n', ' ')
-    except Exception:
-        return '?'
-    if len(text) > PREVIEW_LENGTH:
-        text = text[:PREVIEW_LENGTH].rstrip() + '...'
-    return text
 
 
 def _signature(value) -> str:
@@ -56,18 +47,15 @@ def doc(obj) -> str:
     lines.append(text if text else t('doc.no_doc'))
     try:
         file = stdlib_inspect.getsourcefile(obj)
-        _, line = stdlib_inspect.getsourcelines(obj)
-        if file:
-            lines.append(t('doc.defined_in', file=file, line=line))
-    except (TypeError, OSError):
-        pass
-    try:
-        source = stdlib_inspect.getsource(obj).splitlines()
+        source, line = stdlib_inspect.getsourcelines(obj)
     except (TypeError, OSError):
         source = []
+    else:
+        if file:
+            lines.append(t('doc.defined_in', file=file, line=line))
     if source:
         lines.append('')
-        lines.append('\n'.join(source))
+        lines.append(''.join(source).rstrip('\n'))
     return '\n'.join(lines)
 
 
@@ -85,7 +73,9 @@ def inspect_object(obj) -> str:
         if callable(value):
             methods.append(f'{name}{_signature(value)}')
         else:
-            fields.append(f'{name}: {type(value).__name__} = {_preview(value)}')
+            fields.append(
+                f'{name}: {type(value).__name__} = {results.preview(value, PREVIEW_LENGTH)}'
+            )
     lines = [t('inspect.header', type=type(obj).__name__)]
     if fields:
         lines.append(t('inspect.fields', count=len(fields)))
@@ -145,7 +135,7 @@ async def timeit_code(target, number: int | None = None, repeat: int = 5):
         try:
             timer = stdlib_timeit.Timer(str(target), globals=_namespace())
         except SyntaxError as e:
-            return t('timeit.syntax', reason=e)
+            return t('common.syntax', reason=e)
 
     def work():
         count = number or timer.autorange()[0]
@@ -161,7 +151,7 @@ async def profile_code(target, top: int = 15):
         try:
             code = compile(target, '<profile>', 'exec')
         except SyntaxError as e:
-            return t('profile.syntax', reason=e)
+            return t('common.syntax', reason=e)
         namespace = _namespace()
         profiler.enable()
         try:

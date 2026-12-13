@@ -5,7 +5,8 @@ import traceback as tb
 from pyrogram import enums, errors, types
 
 from kurpy.engine import reactions_fix
-from kurpy.engine.utils import format_duration, last_traceback
+from kurpy.engine.privacy import mask_code
+from kurpy.engine.utils import format_duration, join_parts, last_traceback
 from kurpy.api.messages import edit_text, get_text_limit, respond
 from kurpy.api.utils import Utf16CodepointsWrapper
 from kurpy.i18n import t
@@ -18,13 +19,6 @@ def _utf16_len(text: str) -> int:
     return len(Utf16CodepointsWrapper(text))
 
 
-def _body(result: str | None, output: str, traceback: str) -> str:
-    parts = [result, output, traceback]
-    if not result and (output or traceback):
-        parts = parts[1:]
-    return '\n'.join(str(part).rstrip() for part in parts if str(part).strip())
-
-
 async def edit_message(
     message: types.Message,
     code: str,
@@ -34,15 +28,16 @@ async def edit_message(
     is_running: bool = False,
     elapsed: float | None = None,
 ) -> types.Message:
-    """Rewrite a code message as: code block, bold title, quoted output, duration."""
-    body = _body(result, output, traceback)
+    body = join_parts(result, output, traceback)
 
     entity_type = enums.MessageEntityType
-    code_text = code.strip()
+    code_text = mask_code(message, code).strip()
     if is_running:
         title = t('title.running')
     elif traceback and not result:
         title = t('title.error')
+    elif not body:
+        title = t('title.done')
     else:
         title = t('title.result')
 
@@ -94,7 +89,6 @@ async def edit_message(
 
 
 async def send_error(message: types.Message) -> None:
-    """Report an internal error that happened while handling a message."""
     exc = ''.join(tb.format_exception(*sys.exc_info()))
     last_traceback['full'] = exc
     note = ''

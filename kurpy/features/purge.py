@@ -8,6 +8,7 @@ from itertools import batched
 
 from kurpy import app
 from kurpy.api import confirm, resolve_chat
+from kurpy.api.utils import is_own_message
 from kurpy.i18n import t
 
 MAX_COUNT = 200
@@ -42,7 +43,7 @@ async def purge(count: int = 10, chat=None):
     own = message.id if message is not None and message.chat.id == chat_id else None
     ids: list[int] = []
     async for old in app.client.get_chat_history(chat_id, limit=SCAN_LIMIT):
-        if old.id != own and old.outgoing:
+        if old.id != own and is_own_message(old):
             ids.append(old.id)
             if len(ids) >= count:
                 break

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Builds docs/index.html: commands come from the help.yml files, the other sections from docs/src."""
-import html, json, re
+import html
+import json
+import re
 from pathlib import Path
 
 import yaml
@@ -8,12 +9,40 @@ import yaml
 DOCS = Path(__file__).resolve().parent
 LOC = DOCS.parent / 'kurpy' / 'i18n' / 'locales'
 UI = {
-    'en': {'docs': 'Documentation', 'search': 'Search', 'none': 'No results.', 'theme': 'Toggle theme', 'copy': 'Copy', 'copied': 'Copied', 'menu': 'Menu', 'cmd': 'Command', 'sec': 'Section'},
-    'tr': {'docs': 'Dokümantasyon', 'search': 'Ara', 'none': 'Sonuç yok.', 'theme': 'Temayı değiştir', 'copy': 'Kopyala', 'copied': 'Kopyalandı', 'menu': 'Menü', 'cmd': 'Komut', 'sec': 'Bölüm'},
+    'en': {
+        'docs': 'Documentation',
+        'search': 'Search',
+        'none': 'No results.',
+        'theme': 'Toggle theme',
+        'copy': 'Copy',
+        'copied': 'Copied',
+        'menu': 'Menu',
+        'cmd': 'Command',
+        'sec': 'Section',
+    },
+    'tr': {
+        'docs': 'Dokümantasyon',
+        'search': 'Ara',
+        'none': 'Sonuç yok.',
+        'theme': 'Temayı değiştir',
+        'copy': 'Kopyala',
+        'copied': 'Kopyalandı',
+        'menu': 'Menü',
+        'cmd': 'Komut',
+        'sec': 'Bölüm',
+    },
 }
 LICENSE = {
-    'en': ('License', '<p>MIT, derived from <a href="https://github.com/tm-a-t/TGPy">TGPy</a>. See <code>LICENSE</code>.</p>'),
-    'tr': ('Lisans', '<p>MIT, <a href="https://github.com/tm-a-t/TGPy">TGPy</a> projesinden türetilmiştir. <code>LICENSE</code> dosyasına bak.</p>'),
+    'en': (
+        'License',
+        '<p>MIT, derived from <a href="https://github.com/tm-a-t/TGPy">TGPy</a>. '
+        'See <code>LICENSE</code>.</p>',
+    ),
+    'tr': (
+        'Lisans',
+        '<p>MIT, <a href="https://github.com/tm-a-t/TGPy">TGPy</a> projesinden türetilmiştir. '
+        '<code>LICENSE</code> dosyasına bak.</p>',
+    ),
 }
 
 
@@ -48,14 +77,22 @@ def blocks(md):
             j = i
             while j < len(lines) and lines[j].startswith('|'):
                 j += 1
-            rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in lines[i:j] if not re.match(r'^\|[\s:|-]+\|$', r)]
+            rows = [
+                [c.strip() for c in r.strip().strip('|').split('|')]
+                for r in lines[i:j]
+                if not re.match(r'^\|[\s:|-]+\|$', r)
+            ]
             head = ''.join(f'<th>{inline(c)}</th>' for c in rows[0])
-            body = ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in rows[1:])
+            body = ''.join(
+                '<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in rows[1:]
+            )
             out.append(f'<div class="tw"><table><tr>{head}</tr>{body}</table></div>')
             i = j
         elif LIST.match(ln):
             tag, items = ('ul' if ln.startswith('- ') else 'ol'), []
-            while i < len(lines) and (LIST.match(lines[i]) or (items and lines[i].startswith('  '))):
+            while i < len(lines) and (
+                LIST.match(lines[i]) or (items and lines[i].startswith('  '))
+            ):
                 if LIST.match(lines[i]):
                     items.append(LIST.sub('', lines[i], count=1))
                 else:
@@ -66,16 +103,25 @@ def blocks(md):
             j = i
             while j < len(lines) and lines[j].startswith('>'):
                 j += 1
-            out.append('<blockquote>' + inline(' '.join(x[1:].strip() for x in lines[i:j])) + '</blockquote>')
+            out.append(
+                '<blockquote>'
+                + inline(' '.join(x[1:].strip() for x in lines[i:j]))
+                + '</blockquote>'
+            )
             i = j
         elif ln.startswith('### '):
             out.append(f'<h3>{inline(ln[4:])}</h3>')
             i += 1
         elif ln.strip():
             j = i
-            while j < len(lines) and lines[j].strip() and not lines[j].startswith(('```', '|', '> ', '#')) and not LIST.match(lines[j]):
+            while (
+                j < len(lines)
+                and lines[j].strip()
+                and not lines[j].startswith(('```', '|', '> ', '#'))
+                and not LIST.match(lines[j])
+            ):
                 j += 1
-            out.append(f'<p>{inline(" ".join(x.strip() for x in lines[i:max(j, i + 1)]))}</p>')
+            out.append(f'<p>{inline(" ".join(x.strip() for x in lines[i : max(j, i + 1)]))}</p>')
             i = max(j, i + 1)
         else:
             i += 1
@@ -94,24 +140,38 @@ def commands(lang):
     for c in d['categories']:
         entries = []
         for e in c['entries']:
-            eid = 'cmd-' + (re.sub(r'[^a-z0-9]+', '-', str(e['name']).lower()).strip('-') or 'symbol')
+            eid = 'cmd-' + (
+                re.sub(r'[^a-z0-9]+', '-', str(e['name']).lower()).strip('-') or 'symbol'
+            )
             while eid in seen:
                 eid += '-2'
             seen.add(eid)
-            params = ''.join(f'<dt><code>{html.escape(str(x.get("name", "")))}</code></dt><dd>{inline(x.get("description", ""))}</dd>' for x in e.get('parameters') or [])
+            params = ''.join(
+                f'<dt><code>{html.escape(str(x.get("name", "")))}</code></dt>'
+                f'<dd>{inline(x.get("description", ""))}</dd>'
+                for x in e.get('parameters') or []
+            )
             ex = '\n'.join(map(str, e.get('examples') or []))
             entries.append(
-                f'<article class="e" id="{eid}"><h4><code>{html.escape(str(e["usage"]))}</code><a class="pl" href="#{eid}" aria-label="link">#</a></h4><p>{inline(e["description"])}</p>'
+                f'<article class="e" id="{eid}"><h4><code>{html.escape(str(e["usage"]))}</code>'
+                f'<a class="pl" href="#{eid}" aria-label="link">#</a></h4>'
+                f'<p>{inline(e["description"])}</p>'
                 + (f'<dl>{params}</dl>' if params else '')
                 + (f'<pre><code>{html.escape(ex)}</code></pre>' if ex else '')
                 + '</article>'
             )
-        cats.append(f'<div class="cat"><h3 id="c-{c["key"]}">{html.escape(c["title"])}<small>{inline(c["summary"])}</small></h3>{"".join(entries)}</div>')
+        cats.append(
+            f'<div class="cat"><h3 id="c-{c["key"]}">{html.escape(c["title"])}'
+            f'<small>{inline(c["summary"])}</small></h3>{"".join(entries)}</div>'
+        )
     return f'<p>{inline(d["intro"])}</p>{"".join(cats)}'
 
 
 def main():
-    src = {lang: split((DOCS / 'src' / f'README.{lang}.md').read_text(encoding='utf-8')) for lang in ('en', 'tr')}
+    src = {
+        lang: split((DOCS / 'src' / f'README.{lang}.md').read_text(encoding='utf-8'))
+        for lang in ('en', 'tr')
+    }
     data = {}
     for lang, (intro, secs) in src.items():
         out = []
@@ -120,9 +180,21 @@ def main():
             if en_title in ('Contents', 'License'):
                 continue
             sid = re.sub(r'[^a-z0-9]+', '-', en_title.lower()).strip('-')
-            out.append([sid, title, commands(lang) if en_title == 'Command reference' else blocks(body)])
+            out.append(
+                [sid, title, commands(lang) if en_title == 'Command reference' else blocks(body)]
+            )
         out.append(['license', *LICENSE[lang]])
-        data[lang] = {'intro': blocks(intro), 'sections': out, 'ui': UI[lang], 'cats': [[c['key'], c['title']] for c in yaml.safe_load((LOC / lang / 'help.yml').read_text(encoding='utf-8'))['categories']]}
+        data[lang] = {
+            'intro': blocks(intro),
+            'sections': out,
+            'ui': UI[lang],
+            'cats': [
+                [c['key'], c['title']]
+                for c in yaml.safe_load((LOC / lang / 'help.yml').read_text(encoding='utf-8'))[
+                    'categories'
+                ]
+            ],
+        }
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     page = (DOCS / 'template.html').read_text(encoding='utf-8').replace('__DATA__', payload)
     (DOCS / 'index.html').write_text(page, encoding='utf-8')

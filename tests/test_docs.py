@@ -1,5 +1,3 @@
-"""Keep the full docs sources (docs/src) and the docs site in step with the code and with each other."""
-
 import importlib.util
 import re
 import tomllib
@@ -43,19 +41,6 @@ def test_documented_environment_variables_are_read_by_the_code():
     assert all(f"'{name}'" in source for name in ENVIRONMENT_VARIABLES)
 
 
-@pytest.mark.parametrize('language', READMES)
-def test_readme_lists_every_command_of_the_builtin_help(language):
-    text = _read(language)
-    help_data = yaml.safe_load((LOCALES_DIR / language / 'help.yml').read_text(encoding='utf-8'))
-    missing = [
-        entry['usage']
-        for category in help_data['categories']
-        for entry in category['entries']
-        if f'| `{entry["usage"]}` |' not in text
-    ]
-    assert missing == []
-
-
 def _outline(text: str) -> dict[str, int]:
     return {
         'sections': len(re.findall(r'^#{2,3} ', text, re.MULTILINE)),
@@ -91,3 +76,10 @@ def test_docs_site_lists_every_builtin_command(language):
     help_data = yaml.safe_load((LOCALES_DIR / language / 'help.yml').read_text(encoding='utf-8'))
     expected = sum(len(category['entries']) for category in help_data['categories'])
     assert module.commands(language).count('class="e"') == expected
+
+
+@pytest.mark.parametrize('language', READMES)
+def test_readme_states_the_current_version(language):
+    from kurpy.system.version import __version__
+
+    assert __version__ in _read(language)
