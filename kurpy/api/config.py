@@ -58,11 +58,15 @@ class Config:
 
     def set(self, key: str | None, value: JSON):
         if not key:
+            if not isinstance(value, dict):
+                raise ValueError(t('error.config_not_mapping'))
             self.__data = value
             self.save()
             return
         path, _, key = key.rpartition('.')
         last_obj = dot_get(self.__data, path, create=True)
+        if not isinstance(last_obj, dict):
+            raise ValueError(t('error.not_a_dict', path=path))
         last_obj[key] = value
         self.save()
 

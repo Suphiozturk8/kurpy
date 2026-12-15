@@ -1,0 +1,124 @@
+.lead {
+  max-width: 72ch;
+  color: var(--text-muted);
+  font-size: 1.08rem;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 1.6rem 0 0.5rem;
+}
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.cat-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+.cat-card strong {
+  font-size: 0.98rem;
+}
+.cat-card span {
+  color: var(--text-muted);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+.cat-card small {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+
+.cat {
+  margin-top: 3.2rem;
+}
+.cat-head h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.cat-head p {
+  margin: 0.3em 0 1rem;
+  color: var(--text-muted);
+}
+.cat-count {
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.cmd {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.cat .cmd:last-child {
+  border-bottom: 0;
+}
+.cmd:target {
+  animation: cmd-flash 2s ease-out;
+}
+@keyframes cmd-flash {
+  from { background: var(--accent-soft); box-shadow: 0 0 0 12px var(--accent-soft); }
+  to { background: transparent; box-shadow: 0 0 0 12px transparent; }
+}
+
+.doc .cmd-usage {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.doc .cmd-usage code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.cmd-desc {
+  margin: 0.2em 0 0.7em !important;
+}
+
+.cmd-params {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0.9em 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-muted);
+  font-size: 0.9rem;
+}
+.cmd-params dt {
+  margin: 0;
+}
+.cmd-params dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+.cmd .code {
+  margin: 0.8em 0 0;
+}
+
+@media (max-width: 560px) {
+  .cmd-params {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cmd-params dd {
+    margin-bottom: 8px;
+  }
+}

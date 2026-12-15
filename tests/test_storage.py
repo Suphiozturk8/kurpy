@@ -175,3 +175,13 @@ def test_restrict_permissions_makes_the_folder_and_session_private(tmp_path):
     assert session.stat().st_mode & 0o777 == 0o600
     assert other.stat().st_mode & 0o777 == 0o644
     restrict_permissions(tmp_path / 'missing')
+
+
+def test_corrupt_secrets_file_is_set_aside_and_reading_still_works(secret_store):
+    secrets.SECRETS_FILE.write_text('{broken', encoding='utf-8')
+    secret_store.reset_cache()
+    assert secret_store.names() == []
+    assert secrets.SECRETS_FILE.with_name('secrets.json.broken').exists()
+    secret_store.put('KEY_ONE', 'abcdef123456')
+    assert secret_store.get('KEY_ONE') == 'abcdef123456'
+    secrets.SECRETS_FILE.with_name('secrets.json.broken').unlink()

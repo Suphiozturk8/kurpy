@@ -268,3 +268,15 @@ def test_venv_new_refuses_an_existing_file(evaluate):
         assert 'not empty' in evaluate('await venv.new("venv_target_file")').result
     finally:
         target.unlink()
+
+
+def test_timeit_awaits_callable_objects_with_async_call(evaluate):
+    code = (
+        'class Ticker:\n'
+        '    calls = 0\n'
+        '    async def __call__(self):\n'
+        '        Ticker.calls += 1\n'
+        'await timeit(Ticker(), number=3, repeat=2)\n'
+        'Ticker.calls'
+    )
+    assert evaluate(code).result == 6

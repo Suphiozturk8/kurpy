@@ -44,6 +44,8 @@ class _TransformerStore[TF]:
     def __setitem__(self, key: str | int, value: TF | tuple[str, TF]):
         if isinstance(key, int) and isinstance(value, tuple):
             old_name = self._names[key]
+            if value[0] != old_name and value[0] in self._by_name:
+                raise ValueError(t('error.transformer_exists', name=value[0]))
             self._names[key] = value[0]
             del self._by_name[old_name]
             self._by_name[value[0]] = value[1]

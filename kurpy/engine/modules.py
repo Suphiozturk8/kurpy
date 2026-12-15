@@ -49,8 +49,12 @@ def get_std_modules() -> 'list[Module]':
         if file.suffix != '.py':
             continue
         mod_name = file.stem
-        if mod_name not in disabled_modules:
+        if mod_name in disabled_modules:
+            continue
+        try:
             modules.append(Module.load(mod_name, str(file)))
+        except Exception:
+            logger.exception(t('log.module_load_failed', name=repr(mod_name)))
     modules.sort(key=lambda mod: mod.priority)
     return modules
 
@@ -71,15 +75,12 @@ def get_user_modules() -> 'list[Module]':
 
 
 async def run_modules():
-    for module in get_std_modules():
-        await module.run()
-    for module in get_user_modules():
+    for module in (*get_std_modules(), *get_user_modules()):
         try:
             await module.run()
         except Exception:
             logger.error(t('log.module_run_failed', name=repr(module.name)))
             logger.error(format_traceback()[1])
-            continue
 
 
 DOCSTRING_RGX = re.compile(r'^\s*(?:\'\'\'(.*?)\'\'\'|"""(.*?)""")', re.DOTALL)

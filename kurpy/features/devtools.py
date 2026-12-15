@@ -117,31 +117,32 @@ async def _time_async(function, number, repeat):
     return count, best / count
 
 
+def _is_async(target) -> bool:
+    return stdlib_inspect.iscoroutinefunction(target) or stdlib_inspect.iscoroutinefunction(
+        type(target).__call__
+    )
+
+
 async def timeit_code(target, number: int | None = None, repeat: int = 5):
     repeat = max(1, int(repeat))
     if number is not None:
         number = max(1, int(number))
-    if callable(target):
-        if stdlib_inspect.iscoroutinefunction(target):
-            count, best = await _time_async(target, number, repeat)
-            return t(
-                'timeit.result',
-                number=count,
-                repeat=repeat,
-                time=_format_seconds(best),
-            )
-        timer = stdlib_timeit.Timer(target)
+    if callable(target) and _is_async(target):
+        count, best = await _time_async(target, number, repeat)
     else:
         try:
-            timer = stdlib_timeit.Timer(str(target), globals=_namespace())
+            if callable(target):
+                timer = stdlib_timeit.Timer(target)
+            else:
+                timer = stdlib_timeit.Timer(str(target), globals=_namespace())
         except SyntaxError as e:
             return t('common.syntax', reason=e)
 
-    def work():
-        count = number or timer.autorange()[0]
-        return count, min(timer.repeat(repeat, count)) / count
+        def work():
+            count = number or timer.autorange()[0]
+            return count, min(timer.repeat(repeat, count)) / count
 
-    count, best = await asyncio.to_thread(work)
+        count, best = await asyncio.to_thread(work)
     return t('timeit.result', number=count, repeat=repeat, time=_format_seconds(best))
 
 

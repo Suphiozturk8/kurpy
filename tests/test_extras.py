@@ -474,3 +474,12 @@ def test_download_bytes_checks_size_and_download_errors(client):
     assert run(kurpy.api.download_bytes(reply(30))) == (b'abc', None)
     client.download_media = bad
     assert run(kurpy.api.download_bytes(reply(3), 10)) == (None, t('common.download_failed'))
+
+    async def nothing(message, in_memory=False):
+        return None
+
+    client.download_media = nothing
+    assert run(kurpy.api.download_bytes(reply(3), 10)) == (None, t('common.download_failed'))
+    client.download_media = good
+    photo = SimpleNamespace(document=None)
+    assert run(kurpy.api.download_bytes(photo, 10)) == (b'abc', None)

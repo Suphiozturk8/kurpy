@@ -1,5 +1,5 @@
-import importlib.util
 import re
+import sys
 import tomllib
 
 import pytest
@@ -68,14 +68,38 @@ def test_short_readme_links_to_the_docs_site(language):
     assert any('github.io/kurpy' in line for line in lines)
 
 
+@pytest.fixture(scope='module')
+def docs_site():
+    docs_dir = str(PROJECT_ROOT / 'docs')
+    sys.path.insert(0, docs_dir)
+    try:
+        from builder.site import build_data
+
+        return build_data()
+    finally:
+        sys.path.remove(docs_dir)
+
+
 @pytest.mark.parametrize('language', READMES)
-def test_docs_site_lists_every_builtin_command(language):
-    spec = importlib.util.spec_from_file_location('docs_build', PROJECT_ROOT / 'docs' / 'build.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+def test_docs_site_lists_every_builtin_command(docs_site, language):
+    data, _ = docs_site
     help_data = yaml.safe_load((LOCALES_DIR / language / 'help.yml').read_text(encoding='utf-8'))
     expected = sum(len(category['entries']) for category in help_data['categories'])
-    assert module.commands(language).count('class="e"') == expected
+    site = data['langs'][language]
+    assert site['summary']['commands'] == expected
+    assert site['article'].count('class="cmd"') == expected
+
+
+def test_docs_site_builds_without_warnings(docs_site):
+    assert docs_site[1] == []
+
+
+def test_docs_site_warns_about_ungrouped_section(monkeypatch):
+    from builder import config, site
+
+    monkeypatch.setattr(config, 'SECTION_GROUP', {})
+    _, warnings = site.build_data()
+    assert any('is not in config.SECTION_GROUP' in w for w in warnings)
 
 
 @pytest.mark.parametrize('language', READMES)

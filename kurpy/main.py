@@ -168,8 +168,6 @@ async def ask_phone_code(client: Client, phone_number: str) -> tuple[str, str]:
         except errors.PhoneNumberInvalid:
             print(t('login.phone_invalid'))
             phone_number = await ainput(t('login.phone_prompt'))
-        except errors.FloodWait as e:
-            raise SetupError(t('login.flood', seconds=e.value)) from e
 
 
 async def sign_in_interactive(client: Client) -> None:
@@ -271,6 +269,8 @@ def explain_failure(error: Exception) -> str | None:
         return str(error)
     if isinstance(error, API_ERRORS):
         return t('failure.api_rejected', path=CONFIG_FILE)
+    if isinstance(error, errors.FloodWait):
+        return t('login.flood', seconds=error.value)
     if isinstance(error, errors.Unauthorized):
         return t('failure.session_invalid', path=SESSION_FILE)
     if isinstance(error, EOFError):
@@ -307,20 +307,31 @@ async def run() -> None:
     logger.info(t('log.starting'))
     app.client = create_client()
     add_handlers()
-    await app.client.start()
     try:
+        await app.client.start()
         logger.info(t('log.loading_modules'))
         await run_modules()
         logger.info(t('log.running'))
         await wait_for_stop_signal()
     finally:
-        logger.info(t('log.stopping'))
-        await scheduler.stop()
-        await trigger_manager.stop()
-        await autodeleter.stop()
-        await app.client.stop()
-        flush_pending()
-        clean_pycache()
+        await shutdown()
+
+
+async def shutdown() -> None:
+    logger.info(t('log.stopping'))
+    for name, service in (
+        ('scheduler', scheduler),
+        ('triggers', trigger_manager),
+        ('autodelete', autodeleter),
+        ('client', app.client),
+    ):
+        try:
+            if service is not app.client or app.client.is_connected:
+                await service.stop()
+        except Exception:
+            logger.exception(t('log.stop_failed', name=name))
+    flush_pending()
+    clean_pycache()
 
 
 async def async_main() -> int:

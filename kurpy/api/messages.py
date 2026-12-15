@@ -45,11 +45,14 @@ async def get_reply_message(message: types.Message) -> types.Message | None:
 
 
 async def download_bytes(message: types.Message, limit: int = 0) -> tuple[bytes | None, str | None]:
-    if limit and (message.document.file_size or 0) > limit:
+    size = getattr(message.document, 'file_size', None) or 0
+    if limit and size > limit:
         return None, t('common.file_too_large')
     try:
         data = await app.client.download_media(message, in_memory=True)
     except (errors.RPCError, OSError):
+        return None, t('common.download_failed')
+    if data is None:
         return None, t('common.download_failed')
     return data.getvalue(), None
 

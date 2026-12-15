@@ -70,3 +70,15 @@ def test_settings_feature_covers_every_default():
     source = (PROJECT_ROOT / 'kurpy/features/settings.py').read_text(encoding='utf-8')
     keys = set(re.findall(r"'((?:core|ai)\.[a-z_]+)': Setting\(", source))
     assert keys == set(DEFAULTS)
+
+
+def test_set_rejects_paths_that_would_corrupt_the_data(saved_config):
+    config.set('plugin.text', 'abc')
+    with pytest.raises(ValueError):
+        config.set('plugin.text.inner', 1)
+    with pytest.raises(ValueError):
+        config.set('plugin.text.inner.deeper', 1)
+    with pytest.raises(ValueError):
+        config.set(None, 'not a mapping')
+    assert config.get('plugin.text') == 'abc'
+    assert isinstance(config.get(None), dict)

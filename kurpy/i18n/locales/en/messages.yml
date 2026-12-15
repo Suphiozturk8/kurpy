@@ -17,6 +17,7 @@ error.unsupported_type: '{type} is not supported'
 error.index_out_of_range: 'Index out of range: {index}'
 error.expected_str_or_int: Expected str or int, got {type}
 error.transformer_syntax: Only the `obj[str] = func` and `obj[int] = (str, func)` syntaxes are supported
+error.transformer_exists: 'A transformer named {name} already exists'
 error.tokenize_failed: Tokenization failed even though ast.parse() succeeded; this should not happen
 error.invalid_code: Invalid code was provided
 error.module_name_mismatch: 'Invalid module name. Expected: {expected}, found: {found}'
@@ -30,6 +31,7 @@ failure.unexpected: An unexpected error occurred. See the log for details.
 log.starting: Starting Kurpy...
 log.loading_modules: Loading modules...
 log.running: Kurpy is running. Press Ctrl+C to stop.
+log.stop_failed: Could not stop {name} cleanly.
 log.stopping: Shutting down Kurpy...
 log.pycache_failed: 'Could not delete __pycache__: {path}'
 log.start_failed: 'Kurpy failed to start: {reason}'

@@ -17,6 +17,7 @@ error.unsupported_type: '{type} desteklenmiyor'
 error.index_out_of_range: 'İndeks aralık dışında: {index}'
 error.expected_str_or_int: str veya int bekleniyordu, {type} verildi
 error.transformer_syntax: Yalnızca `obj[str] = func` ve `obj[int] = (str, func)` sözdizimleri desteklenir
+error.transformer_exists: '{name} adında bir dönüştürücü zaten var'
 error.tokenize_failed: ast.parse() başarılı olduğu halde sözcüklere ayırma başarısız oldu, bu durum olmamalıydı
 error.invalid_code: Geçersiz kod verildi
 error.module_name_mismatch: 'Geçersiz modül adı. Beklenen: {expected}, bulunan: {found}'
@@ -30,6 +31,7 @@ failure.unexpected: Beklenmeyen bir hata oluştu. Ayrıntılar için günlüğe 
 log.starting: Kurpy başlatılıyor...
 log.loading_modules: Modüller yükleniyor...
 log.running: Kurpy çalışıyor. Durdurmak için Ctrl+C tuşlarına basın.
+log.stop_failed: '{name} düzgün durdurulamadı.'
 log.stopping: Kurpy kapatılıyor...
 log.pycache_failed: '__pycache__ silinemedi: {path}'
 log.start_failed: 'Kurpy başlatılamadı: {reason}'

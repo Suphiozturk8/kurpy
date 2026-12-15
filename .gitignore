@@ -22,3 +22,5 @@ data/
 .aws/
 .codex/
 .agents/
+
+docs/index.html
